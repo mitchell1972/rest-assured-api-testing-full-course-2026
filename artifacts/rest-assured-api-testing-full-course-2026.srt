@@ -1,0 +1,6155 @@
+1
+00:00:08,000 --> 00:00:13,847
+This lesson matters because without a reproducible target and a clear end goal, API testing
+
+2
+00:00:13,847 --> 00:00:19,308
+becomes flaky, slow, and hard to maintain. From the first video you’ll see the course
+
+3
+00:00:19,308 --> 00:00:25,540
+is organized around a deterministic local Books API and a real, maintainable test framework: that
+
+4
+00:00:25,540 --> 00:00:30,937
+combination means every demo you follow will behave the same way on your machine and
+
+5
+00:00:30,937 --> 00:00:36,077
+in continuous integration. I want you to start with the mental model that we are
+
+6
+00:00:36,077 --> 00:00:41,603
+building two related things at once: a dependable target to exercise, and a test suite
+
+7
+00:00:41,603 --> 00:00:44,815
+that is written with production practices in mind.
+
+8
+00:00:44,815 --> 00:00:51,176
+The target—the Books API—is deterministic so examples don’t rely on external services or live data.
+
+9
+00:00:51,176 --> 00:00:56,830
+The suite uses REST Assured as the testing library and a framework structure that scales
+
+10
+00:00:56,830 --> 00:01:03,062
+beyond simple examples. Conceptually, think of the project as a small product with a well-defined
+
+11
+00:01:03,062 --> 00:01:06,018
+contract and a safety net of automated checks.
+
+12
+00:01:06,018 --> 00:01:11,929
+Your tests should answer three questions: does the API respond as specified, does it enforce
+
+13
+00:01:11,929 --> 00:01:15,527
+the contract, and does it protect key business behavior.
+
+14
+00:01:15,527 --> 00:01:22,016
+Syntax comes later; first practice designing tests to answer those questions reliably and repeatedly.
+
+15
+00:01:22,016 --> 00:01:27,863
+The verified project compiles on Java 17 and its Maven-based test suite contains 28 passing
+
+16
+00:01:27,863 --> 00:01:31,782
+checks; that gives you a real baseline to experiment against.
+
+17
+00:01:31,782 --> 00:01:37,243
+A common mistake is to skip running the provided project and try ad-hoc calls against
+
+18
+00:01:37,243 --> 00:01:42,640
+a third-party service. That introduces nondeterminism and makes debugging difficult.
+
+19
+00:01:42,640 --> 00:01:48,102
+Avoid this by starting the local Books API and running the verified test suite before
+
+20
+00:01:48,102 --> 00:01:54,398
+changing anything. Another mistake is treating the course as a list of isolated recipes—watching a
+
+21
+00:01:54,398 --> 00:01:59,924
+few videos is useful, but not sufficient on its own to build a maintainable framework.
+
+22
+00:01:59,924 --> 00:02:05,449
+You need to read the source, run tests, and practice refactoring with the same mindset
+
+23
+00:02:05,449 --> 00:02:10,718
+used in production code. In this course we’ll also show CI integration and a short
+
+24
+00:02:10,718 --> 00:02:16,372
+exercise on AI-assisted test design; those are practical features you can adopt at work.
+
+25
+00:02:16,372 --> 00:02:21,190
+Note the REST Assured line: REST Assured 6 requires Java 17 or newer and is
+
+26
+00:02:21,190 --> 00:02:25,945
+the version used here; if you must remain on Java 8, REST Assured 5.5.7 is
+
+27
+00:02:25,945 --> 00:02:31,727
+the maintained compatible line. During the course you’ll see how to run tests locally, how
+
+28
+00:02:31,727 --> 00:02:37,703
+to structure packages and helper utilities, and how to keep tests deterministic so CI remains
+
+29
+00:02:37,703 --> 00:02:43,549
+useful rather than noisy. One more operational tip: before you write or refactor tests, run
+
+30
+00:02:43,549 --> 00:02:49,717
+the existing suite to confirm your environment matches the course baseline—this is how you avoid
+
+31
+00:02:49,717 --> 00:02:56,335
+chasing environment-related errors. After you’re comfortable with the project and how it runs, the next
+
+32
+00:02:56,335 --> 00:03:01,925
+lesson explains where API testing fits in the broader testing pyramid and how to choose
+
+33
+00:03:01,925 --> 00:03:08,157
+what to automate, which will guide practical choices for the framework design you’ll build across
+
+34
+00:03:08,157 --> 00:03:08,864
+the course.
+
+35
+00:03:08,864 --> 00:03:14,778
+This lesson matters because testing without a strategy wastes time and creates brittle suites.
+
+36
+00:03:14,778 --> 00:03:20,315
+Start with the mental model of layered testing: unit tests exercise small units of code,
+
+37
+00:03:20,315 --> 00:03:27,803
+component tests verify module interactions, API tests validate the service contract and integration surface, end-to-end
+
+38
+00:03:27,803 --> 00:03:34,661
+tests validate full user flows, contract tests ensure agreed schemas and endpoints remain stable, performance
+
+39
+00:03:34,661 --> 00:03:39,883
+tests explore nonfunctional behavior, and security tests check for vulnerabilities.
+
+40
+00:03:39,883 --> 00:03:43,847
+Each layer has a different cost, speed, and diagnostic ability.
+
+41
+00:03:43,847 --> 00:03:49,321
+API tests sit in the middle: they run faster and are more diagnostic than browser-based
+
+42
+00:03:49,321 --> 00:03:55,298
+end-to-end checks because they focus on the server’s inputs and outputs without rendering or UI
+
+43
+00:03:55,298 --> 00:04:01,086
+timing. They’re slower than pure unit tests but much more realistic than mocking everything.
+
+44
+00:04:01,086 --> 00:04:08,763
+When choosing what to automate, adopt a risk-based approach: prioritize critical business paths, high-impact integrations,
+
+45
+00:04:08,763 --> 00:04:13,733
+and recent change areas over exhaustive coverage of every endpoint permutation.
+
+46
+00:04:13,733 --> 00:04:19,333
+A common mistake is trying to replace all testing with API checks or, conversely, relying
+
+47
+00:04:19,333 --> 00:04:24,492
+solely on browser tests; both are wrong. API tests are not sufficient on their own
+
+48
+00:04:24,492 --> 00:04:31,099
+to validate user experience or UI-specific behavior, and they don’t substitute for focused performance or
+
+49
+00:04:31,099 --> 00:04:38,460
+security testing. Also, don’t assume REST Assured can solve performance or complete security validation—use dedicated
+
+50
+00:04:38,460 --> 00:04:45,004
+tools for those tasks. Concretely, REST Assured is good at building readable, declarative HTTP requests,
+
+51
+00:04:45,004 --> 00:04:51,296
+parsing JSON responses, and expressing precise assertions about status codes, headers, and payloads.
+
+52
+00:04:51,296 --> 00:04:57,713
+It’s less appropriate for tasks that require simulating thousands of concurrent users or deep protocol
+
+53
+00:04:57,713 --> 00:05:01,363
+fuzzing; that’s the job of performance and security tools.
+
+54
+00:05:01,363 --> 00:05:07,151
+When structuring your test suite for a production environment, group tests by speed or scope
+
+55
+00:05:07,151 --> 00:05:12,499
+so CI pipelines can run quick checks on every commit and longer integration suites on
+
+56
+00:05:12,499 --> 00:05:18,980
+scheduled runs. A common practical mistake is mixing long-running integration tests with fast checks in
+
+57
+00:05:18,980 --> 00:05:23,132
+the same quick CI gate; avoid this by tagging or splitting suites.
+
+58
+00:05:23,132 --> 00:05:30,116
+Another operational pitfall is automating trivial, low-value requests rather than focusing on business risk; to
+
+59
+00:05:30,116 --> 00:05:35,087
+avoid it, write a short test charter for each automated test: what risk does it
+
+60
+00:05:35,087 --> 00:05:41,819
+reduce? Finally, tests are instruments for change: they should be maintained, refactored, and reviewed like
+
+61
+00:05:41,819 --> 00:05:48,111
+production code. The next lesson dives into HTTP essentials so you understand requests and responses
+
+62
+00:05:48,111 --> 00:05:51,320
+deeply before writing assertions with REST Assured.
+
+63
+00:05:51,320 --> 00:05:57,180
+This lesson matters because every API test is ultimately an HTTP conversation, and if you
+
+64
+00:05:57,180 --> 00:06:03,830
+misunderstand the building blocks of that conversation your assertions will be fragile or misleading.
+
+65
+00:06:03,830 --> 00:06:09,427
+Start with the mental model that an HTTP request is made of several orthogonal parts:
+
+66
+00:06:09,427 --> 00:06:15,419
+the method that expresses intent, the URL broken into host, path and optional query string,
+
+67
+00:06:15,419 --> 00:06:21,871
+headers and cookies that provide metadata or state, and an optional body carrying structured data.
+
+68
+00:06:21,871 --> 00:06:27,666
+On the response side you get a status code that summarizes the outcome, response headers
+
+69
+00:06:27,666 --> 00:06:32,867
+and content type that tell you how to interpret the body, the body itself which
+
+70
+00:06:32,867 --> 00:06:39,517
+usually contains the representation you need to assert against, and timing metrics that help diagnose
+
+71
+00:06:39,517 --> 00:06:45,838
+slow endpoints. Before learning library syntax, think about how these pieces map to test intent.
+
+72
+00:06:45,838 --> 00:06:49,921
+If you’re checking authorization, focus on headers or cookies.
+
+73
+00:06:49,921 --> 00:06:54,859
+If you’re checking data contract, validate content type and body structure.
+
+74
+00:06:54,859 --> 00:07:00,192
+If you’re checking idempotence, call the same request twice and compare outcomes.
+
+75
+00:07:00,192 --> 00:07:06,447
+Understand safe and idempotent methods: GET should be safe for reads and idempotent in outcome,
+
+76
+00:07:06,447 --> 00:07:12,176
+PUT and DELETE are idempotent in semantics even if they change state, and POST normally
+
+77
+00:07:12,176 --> 00:07:15,665
+creates resources and is neither safe nor idempotent.
+
+78
+00:07:15,665 --> 00:07:22,316
+Content negotiation matters too: servers use Accept or Content-Type to select or declare media types,
+
+79
+00:07:22,316 --> 00:07:27,056
+common types are application/json, text/plain, or form-encoded payloads.
+
+80
+00:07:27,056 --> 00:07:32,521
+Testers often neglect content type and then parse a body that’s not in the expected
+
+81
+00:07:32,521 --> 00:07:38,513
+format — a common mistake. Avoid it by asserting the Content-Type header before parsing the
+
+82
+00:07:38,513 --> 00:07:45,295
+response body. Another common error is asserting only status codes; status assertions are necessary but
+
+83
+00:07:45,295 --> 00:07:50,563
+not sufficient on their own to guarantee contract or business logic correctness.
+
+84
+00:07:50,563 --> 00:07:57,213
+Also avoid relying on absolute timing assertions for flaky networks; use thresholds and retries where
+
+85
+00:07:57,213 --> 00:08:04,653
+appropriate. In practice you will exercise these concepts against the course’s deterministic Books API: construct
+
+86
+00:08:04,653 --> 00:08:10,447
+a GET to retrieve lists, use query or path parameters for specific resources, set Accept
+
+87
+00:08:10,447 --> 00:08:16,439
+to request JSON, and validate Content-Type and the JSON structure before deeper assertions.
+
+88
+00:08:16,439 --> 00:08:23,155
+When describing or reading request construction in code, pronounce symbols naturally: say “call GET on
+
+89
+00:08:23,155 --> 00:08:29,344
+slash api slash books with an Accept header of application slash json” and explain intent—this
+
+90
+00:08:29,344 --> 00:08:35,995
+makes the test readable and maintainable. Finally, remember HTTP knowledge alone is not sufficient to
+
+91
+00:08:35,995 --> 00:08:42,381
+guarantee correct business behavior; combine protocol checks with schema and business assertions.
+
+92
+00:08:42,381 --> 00:08:48,044
+Next we’ll translate these HTTP ideas into the API contract and JSON structure used by
+
+93
+00:08:48,044 --> 00:08:53,048
+the Books API so your assertions are aligned with the service specification.
+
+94
+00:08:53,048 --> 00:08:59,332
+This lesson matters because the API contract is the single most important artifact your tests
+
+95
+00:08:59,332 --> 00:09:06,630
+should respect. Mentally map REST to four practical ideas: resources as nouns, resource representations like
+
+96
+00:09:06,630 --> 00:09:13,860
+JSON as the payload, stateless interactions where each request includes required information, and a uniform
+
+97
+00:09:13,860 --> 00:09:20,077
+interface that uses HTTP verbs consistently. Look at the course OpenAPI file to ground these
+
+98
+00:09:20,077 --> 00:09:26,631
+concepts: the path /api/books represents the books collection with GET returning an array of Book
+
+99
+00:09:26,631 --> 00:09:32,915
+representations and POST creating new books. Each book has a defined schema split across Book
+
+100
+00:09:32,915 --> 00:09:39,199
+and BookInput where Book requires an id and BookInput requires title, author, year and genre;
+
+101
+00:09:39,199 --> 00:09:45,551
+available is a boolean with a default. Understand status code families in practical terms: 2xx
+
+102
+00:09:45,551 --> 00:09:51,700
+indicates success (GET 200 with a payload, POST 201 creating a resource and often returning
+
+103
+00:09:51,700 --> 00:09:58,727
+Location header), 3xx indicates redirection, 4xx signals client errors like validation or not found, and
+
+104
+00:09:58,727 --> 00:10:06,498
+5xx indicates server-side faults. The OpenAPI excerpt shows explicit 400 ValidationError responses and 404 NotFound
+
+105
+00:10:06,498 --> 00:10:12,850
+responses for missing resources—these are signals you should assert against in negative tests.
+
+106
+00:10:12,850 --> 00:10:16,634
+JSON itself follows primitive types, objects and arrays.
+
+107
+00:10:16,634 --> 00:10:24,067
+Note required versus optional fields and additionalProperties set to false in BookInput; that means unexpected
+
+108
+00:10:24,067 --> 00:10:31,162
+fields should be rejected. Nullability and optional fields are important: a missing optional property and
+
+109
+00:10:31,162 --> 00:10:36,770
+an explicit null are different behaviors; the schema controls what the API accepts.
+
+110
+00:10:36,770 --> 00:10:42,041
+A common mistake is asserting only on 200 versus not 200; that gives a brittle
+
+111
+00:10:42,041 --> 00:10:49,136
+green test that misses contract and business failures like missing required fields or incorrect defaults.
+
+112
+00:10:49,136 --> 00:10:56,433
+Avoid it by combining status code checks with schema validation and targeted assertions on business-relevant
+
+113
+00:10:56,433 --> 00:11:04,204
+fields. Also beware of treating schema validation as sufficient for business correctness—schema checks ensure shape
+
+114
+00:11:04,204 --> 00:11:09,948
+and types but not semantics, for example verifying a book’s year is within a business
+
+115
+00:11:09,948 --> 00:11:16,840
+rule range or that availability toggles change downstream effects; for that you need business scenario
+
+116
+00:11:16,840 --> 00:11:22,921
+tests. When describing the OpenAPI file, use natural speech: say the path “slash api slash
+
+117
+00:11:22,921 --> 00:11:29,070
+books slash open bracket id close bracket” and explain it maps to individual book resources
+
+118
+00:11:29,070 --> 00:11:32,449
+identified by an integer id with a minimum of one.
+
+119
+00:11:32,449 --> 00:11:40,422
+The specification also defines bearerAuth for protected endpoints and several reusable responses and schemas—use those
+
+120
+00:11:40,422 --> 00:11:45,017
+to drive tests that assert both success and expected error payloads.
+
+121
+00:11:45,017 --> 00:11:51,504
+Finally, schema and status checks are foundational but not sufficient on their own; combine them
+
+122
+00:11:51,504 --> 00:11:57,045
+with business scenario tests and, when needed, contract tests shared with clients.
+
+123
+00:11:57,045 --> 00:12:02,856
+Next we will start writing requests and assertions with REST Assured syntax so you can
+
+124
+00:12:02,856 --> 00:12:06,032
+implement these contract-driven checks in code.
+
+125
+00:12:06,032 --> 00:12:11,919
+This lesson matters because choosing the right REST Assured version and Java runtime is a
+
+126
+00:12:11,919 --> 00:12:18,600
+small decision that determines whether your test suite compiles, runs in CI, and remains maintainable
+
+127
+00:12:18,600 --> 00:12:24,024
+over time. Before you type your first request, you need a clear mental model: REST
+
+128
+00:12:24,024 --> 00:12:30,242
+Assured is a Java Domain Specific Language that wraps HTTP requests and response validation in
+
+129
+00:12:30,242 --> 00:12:35,798
+fluent, test-friendly calls. Think of it as the glue between your Java test code and
+
+130
+00:12:35,798 --> 00:12:41,354
+the raw HTTP world — you express intent in Java, REST Assured translates that intent
+
+131
+00:12:41,354 --> 00:12:46,712
+into HTTP exchanges and offers convenient extractors and matchers for assertions.
+
+132
+00:12:46,712 --> 00:12:53,856
+In the project pom we use a properties-based approach: the rest-assured.version property controls which line
+
+133
+00:12:53,856 --> 00:13:00,339
+of REST Assured the build pulls in, and the maven.compiler.release property sets the Java bytecode
+
+134
+00:13:00,339 --> 00:13:06,358
+level the compiler targets. These two properties are the knobs you reach for when adjusting
+
+135
+00:13:06,358 --> 00:13:12,708
+compatibility. In practical terms, REST Assured 6.0.0 is the modern release line and it requires
+
+136
+00:13:12,708 --> 00:13:18,926
+Java 17 or newer. That requirement is not a random preference: newer language features, module
+
+137
+00:13:18,926 --> 00:13:24,350
+system changes, and library upgrades in the 6.x codebase assume a Java 17 runtime.
+
+138
+00:13:24,350 --> 00:13:30,038
+If you must run on older Java because of an enterprise constraint, the maintained Java
+
+139
+00:13:30,038 --> 00:13:33,941
+8 compatible line is REST Assured 5.5.7 — use that instead.
+
+140
+00:13:33,941 --> 00:13:39,696
+In the pom excerpt used by the course, you’ll see rest-assured.version set to 6.0.0 and
+
+141
+00:13:39,696 --> 00:13:46,443
+the maven.compiler.release set to 17, which explicitly signals this project is compiled and tested for
+
+142
+00:13:46,443 --> 00:13:52,595
+Java 17. That alignment — library version and compiler target matching the runtime — prevents
+
+143
+00:13:52,595 --> 00:13:58,680
+frustrating errors where the code compiles but the test runtime cannot load classes or where
+
+144
+00:13:58,680 --> 00:14:02,715
+newer language bytecode is rejected. REST Assured is modular.
+
+145
+00:14:02,715 --> 00:14:07,676
+Beyond the core DSL you see in examples, there are modules you can opt into
+
+146
+00:14:07,676 --> 00:14:14,621
+for specific capabilities: a json-schema module for JSON Schema validation, support modules that let REST
+
+147
+00:14:14,621 --> 00:14:21,633
+Assured plug into Spring MockMvc and WebTestClient for testing MVC controllers without a network boundary,
+
+148
+00:14:21,633 --> 00:14:26,329
+Kotlin-friendly helpers, and path extractors like JsonPath and XmlPath.
+
+149
+00:14:26,329 --> 00:14:31,489
+Each module is an optional dependency that you add to your test scope when you
+
+150
+00:14:31,489 --> 00:14:39,427
+need that capability. That modularity keeps the core lightweight while still enabling contract testing, controller-level
+
+151
+00:14:39,427 --> 00:14:45,644
+tests, or friendly Kotlin syntax when requested. A common mistake is upgrading to REST Assured
+
+152
+00:14:45,644 --> 00:14:50,539
+6 by changing the version in the pom without aligning the JDK used by your
+
+153
+00:14:50,539 --> 00:14:55,897
+build. You’ll see compile or runtime errors if the compiler or CI agent runs Java
+
+154
+00:14:55,897 --> 00:15:02,909
+8. Avoid this by explicitly setting maven.compiler.release and verifying your CI agents and developers run
+
+155
+00:15:02,909 --> 00:15:09,259
+Java 17 or newer. Another trap is assuming the core REST Assured dependency automatically brings
+
+156
+00:15:09,259 --> 00:15:15,477
+in every module; it does not — you must declare json-schema-validator, JsonPath, or any Spring
+
+157
+00:15:15,477 --> 00:15:21,827
+adapters explicitly when your tests require them. One more caveat: picking REST Assured and Java
+
+158
+00:15:21,827 --> 00:15:28,044
+compatibility correctly avoids many integration issues, but it is not sufficient on its own to
+
+159
+00:15:28,044 --> 00:15:35,651
+guarantee stable, deterministic tests. You still need a controlled test environment, deterministic APIs (local mock
+
+160
+00:15:35,651 --> 00:15:38,893
+or test server), and robust test data management.
+
+161
+00:15:38,893 --> 00:15:44,647
+In the next lesson we’ll cover exactly how to set up that environment: installing Java,
+
+162
+00:15:44,647 --> 00:15:50,931
+verifying Maven, creating the Maven project structure, and configuring your IDE so the code you
+
+163
+00:15:50,931 --> 00:15:55,760
+just saw in the pom compiles and runs reliably on your machine and in CI.
+
+164
+00:15:55,760 --> 00:16:03,323
+This lesson matters because if your development environment doesn’t match the project’s runtime expectations, tests
+
+165
+00:16:03,323 --> 00:16:09,242
+will fail in subtle, time-consuming ways. The mental model here is simple: there are three
+
+166
+00:16:09,242 --> 00:16:13,911
+distinct layers to verify — your JDK, your build tool, and your editor.
+
+167
+00:16:13,911 --> 00:16:20,290
+The JDK provides the runtime and compiles source code, Maven resolves dependencies and runs tests
+
+168
+00:16:20,290 --> 00:16:25,354
+via plugins, and the IDE provides convenience but must not be the only way to
+
+169
+00:16:25,354 --> 00:16:30,287
+run tests. In this course we use Java 17 or 21 for development; the project
+
+170
+00:16:30,287 --> 00:16:34,824
+pom explicitly targets Java 17 with maven.compiler.release set to 17.
+
+171
+00:16:34,824 --> 00:16:39,494
+That means your terminal and CI agents should be able to run Java 17 or
+
+172
+00:16:39,494 --> 00:16:44,887
+newer, or the build will break. Start by verifying the runtime and build tool from
+
+173
+00:16:44,887 --> 00:16:49,950
+the terminal, not just from your IDE. In a shell run java -version to confirm
+
+174
+00:16:49,950 --> 00:16:54,817
+the Java runtime and mvn -v to confirm Maven and which JDK Maven will use.
+
+175
+00:16:54,817 --> 00:17:00,802
+These two commands are the single most reliable checks; they tell you what the command-line
+
+176
+00:17:00,802 --> 00:17:05,931
+build will do in CI. If java -version shows a different runtime than your IDE,
+
+177
+00:17:05,931 --> 00:17:11,061
+you must update JAVA_HOME or configure your IDE to match the command-line JDK.
+
+178
+00:17:11,061 --> 00:17:15,993
+Use Java 17 or 21 for this course — both are supported during development —
+
+179
+00:17:15,993 --> 00:17:19,808
+but keep it consistent across team machines and CI agents.
+
+180
+00:17:19,808 --> 00:17:25,792
+Create a Maven project by either invoking mvn archetype or by importing the repository into
+
+181
+00:17:25,792 --> 00:17:32,369
+your IDE. The important mental model is the Maven standard directory layout: src/main for production
+
+182
+00:17:32,369 --> 00:17:37,499
+code and src/test for test code, with test resources under src/test/resources.
+
+183
+00:17:37,499 --> 00:17:43,812
+Keep your test code under src/test/java so the Maven Surefire plugin discovers it automatically.
+
+184
+00:17:43,812 --> 00:17:49,994
+The pom in this project already configures dependencies and the surefire plugin which will run
+
+185
+00:17:49,994 --> 00:17:56,899
+tests without any IDE-specific configuration. That decoupling is intentional — your tests should run from
+
+186
+00:17:56,899 --> 00:18:02,292
+the command line and CI as first-class citizens, not rely on an IDE’s test runner.
+
+187
+00:18:02,292 --> 00:18:07,487
+A common mistake developers make is only running tests inside an IDE and not on
+
+188
+00:18:07,487 --> 00:18:13,867
+the command line. That hides mismatches in JDK versions or missing configuration that surfaces in
+
+189
+00:18:13,867 --> 00:18:19,062
+CI. Avoid it by running mvn test from the terminal after importing the project.
+
+190
+00:18:19,062 --> 00:18:25,376
+Another frequent error is setting JAVA_HOME but forgetting to restart the terminal or IDE, which
+
+191
+00:18:25,376 --> 00:18:30,768
+leaves the process using an older JDK. Fix that by closing and reopening shells or
+
+192
+00:18:30,768 --> 00:18:34,517
+reloading the IDE after changes to environment variables.
+
+193
+00:18:34,517 --> 00:18:39,975
+Installing IntelliJ IDEA, VS Code, or Eclipse is a personal choice — use what makes
+
+194
+00:18:39,975 --> 00:18:44,776
+you productive — but configure the IDE to use the same JDK as the command
+
+195
+00:18:44,776 --> 00:18:49,906
+line. Do not hardcode test runners or paths that only work in one editor; rely
+
+196
+00:18:49,906 --> 00:18:55,036
+on Maven for test discovery and execution so the tests remain editor-agnostic.
+
+197
+00:18:55,036 --> 00:19:01,809
+Finally, remember that installing tools on your laptop is not sufficient for reproducible builds across
+
+198
+00:19:01,809 --> 00:19:06,939
+the team; ensure CI agents use the same JDK and Maven versions and store those
+
+199
+00:19:06,939 --> 00:19:13,253
+requirements in your project documentation. Once your JDK and Maven are verified and the project
+
+200
+00:19:13,253 --> 00:19:19,106
+imports cleanly into an IDE, the next step is to understand the dependencies brought into
+
+201
+00:19:19,106 --> 00:19:24,893
+the project and how the build discovers tests, which we’ll cover in the following lesson
+
+202
+00:19:24,893 --> 00:19:27,392
+on dependencies and project structure.
+
+203
+00:19:27,392 --> 00:19:31,649
+This lesson matters because the dependencies you declare and where you place test code determines
+
+204
+00:19:31,649 --> 00:19:36,696
+test discoverability, execution speed, and long-term maintainability. The mental model: treat the pom properties as
+
+205
+00:19:36,696 --> 00:19:41,391
+a single source of truth for versions and keep test-scoped libraries separate from production dependencies.
+
+206
+00:19:41,391 --> 00:19:45,078
+In the supplied pom you can see a set of test-scoped dependencies: REST Assured, the
+
+207
+00:19:45,078 --> 00:19:49,554
+json-schema-validator, JUnit Jupiter, Gson and AssertJ. Those are declared with scope test so they are
+
+208
+00:19:49,554 --> 00:19:52,275
+available to tests but not packaged into production artifacts.
+
+209
+00:19:52,275 --> 00:19:58,331
+Using properties like rest-assured.version, junit.version, gson.version and assertj.version keeps versions centralized and easy to upgrade
+
+210
+00:19:58,331 --> 00:20:02,675
+without hunting through many dependency tags. Why test scope matters: marking REST Assured and JSON
+
+211
+00:20:02,675 --> 00:20:06,230
+schema validator as test-scoped tells Maven these libraries are for testing only.
+
+212
+00:20:06,230 --> 00:20:10,355
+That reduces the size of production artifacts and prevents accidental use of test-only APIs in
+
+213
+00:20:10,355 --> 00:20:15,446
+production code. The pom’s json-schema-validator dependency demonstrates how you opt into specific modules; the core
+
+214
+00:20:15,446 --> 00:20:18,825
+REST Assured dependency does not automatically enable JSON schema validation.
+
+215
+00:20:18,825 --> 00:20:22,511
+When you need a capability — JSON schema checks, XML path parsing, or Spring MockMvc
+
+216
+00:20:22,511 --> 00:20:25,847
+support — add the corresponding module explicitly to your test dependencies.
+
+217
+00:20:25,847 --> 00:20:29,138
+Surefire test discovery is covered by the Maven Surefire plugin in the pom.
+
+218
+00:20:29,138 --> 00:20:33,570
+The surefire configuration disables module path usage and parallel JUnit execution by default in this
+
+219
+00:20:33,570 --> 00:20:37,257
+project, which simplifies debugging and ensures deterministic ordering for this lab.
+
+220
+00:20:37,257 --> 00:20:40,636
+The key mental model is that Maven, not the IDE, should be the primary runner
+
+221
+00:20:40,636 --> 00:20:44,805
+for the suite. When you run mvn test, Surefire scans src/test/java using naming conventions and
+
+222
+00:20:44,805 --> 00:20:48,052
+JUnit annotations to find tests and executes them under Maven’s lifecycle.
+
+223
+00:20:48,052 --> 00:20:52,002
+A practical reason this course uses a local deterministic API rather than a fragile public
+
+224
+00:20:52,002 --> 00:20:56,083
+endpoint is stability. Public APIs can change, rate-limit, or go down, which makes your tests
+
+225
+00:20:56,083 --> 00:20:59,901
+flaky. Local test APIs or embedded mocks let you control responses, seed data, and test
+
+226
+00:20:59,901 --> 00:21:03,895
+conditions — that determinism is essential for reliable CI runs and reproducible debugging.
+
+227
+00:21:03,895 --> 00:21:07,888
+Declaring controlled test dependencies and running the suite against a local API is how the
+
+228
+00:21:07,888 --> 00:21:11,180
+course achieves repeatable results across developer machines and CI agents.
+
+229
+00:21:11,180 --> 00:21:15,393
+A common mistake is forgetting to mark testing helpers as test-scoped, which leads to unexpected
+
+230
+00:21:15,393 --> 00:21:18,289
+transitive dependencies in production builds and larger artifacts.
+
+231
+00:21:18,289 --> 00:21:22,634
+Another is assuming adding the core REST Assured dependency will automatically give you JSON schema
+
+232
+00:21:22,634 --> 00:21:26,144
+validation or Spring MockMvc integration; you must add those modules explicitly.
+
+233
+00:21:26,144 --> 00:21:30,840
+Also, relying solely on test-scoped dependencies and local APIs is not sufficient for end-to-end confidence
+
+234
+00:21:30,840 --> 00:21:35,272
+— you still need integration tests against staging environments and contract tests where appropriate.
+
+235
+00:21:35,272 --> 00:21:39,573
+With dependencies declared and the project structure understood, the natural next step is to write
+
+236
+00:21:39,573 --> 00:21:43,347
+and run your first REST Assured test and see the Given-When-Then flow in action, which
+
+237
+00:21:43,347 --> 00:21:44,576
+we’ll do in the next lesson.
+
+238
+00:21:44,576 --> 00:21:51,115
+This lesson matters because writing and running a first test turns abstract concepts into concrete
+
+239
+00:21:51,115 --> 00:21:56,787
+feedback: you’ll see a request go out, a response returned, and assertions evaluated.
+
+240
+00:21:56,787 --> 00:22:01,858
+The mental model I want you to hold is mapping Given, When, Then to arrange,
+
+241
+00:22:01,858 --> 00:22:08,130
+act, assert. Given prepares the request — headers, authentication, or a request specification.
+
+242
+00:22:08,130 --> 00:22:13,535
+When performs the HTTP action — GET, POST, PUT — and Then asserts expectations on
+
+243
+00:22:13,535 --> 00:22:19,874
+the response. REST Assured is intentionally readable when you use static imports; the DSL reads
+
+244
+00:22:19,874 --> 00:22:23,477
+almost like English which helps tests document intent.
+
+245
+00:22:23,477 --> 00:22:29,015
+Open the example test file under src/test/java. The first test shows the core flow.
+
+246
+00:22:29,015 --> 00:22:34,486
+In words: you call given and set the Accept header to application slash json, then
+
+247
+00:22:34,486 --> 00:22:39,491
+you call when and perform a GET to the /health endpoint, then you call then
+
+248
+00:22:39,491 --> 00:22:45,229
+to assert the response status code is 200, the content type is application slash json,
+
+249
+00:22:45,229 --> 00:22:51,168
+a custom header X-Course-API equals the expected value, and that the JSON body contains a
+
+250
+00:22:51,168 --> 00:22:55,371
+status field equal to UP and a timestamp field that is present.
+
+251
+00:22:55,371 --> 00:23:03,178
+This is pure arrange-act-assert expressed as given-when-then. The second test demonstrates using a predefined request
+
+252
+00:23:03,178 --> 00:23:10,318
+spec named jsonRequest and a predefined response spec successResponse to avoid repeating headers and common
+
+253
+00:23:10,318 --> 00:23:16,723
+assertions. The mental model for specs is DRY: extract repetitive setup into reusable objects so
+
+254
+00:23:16,723 --> 00:23:23,062
+individual tests stay focused on what changes. The file also shows a different style: capturing
+
+255
+00:23:23,062 --> 00:23:29,735
+a Response object directly using RestAssured.get and then making imperative assertions with AssertJ.
+
+256
+00:23:29,735 --> 00:23:36,541
+That approach is useful for exploratory debugging or when you need to perform multi-step, programmatic
+
+257
+00:23:36,541 --> 00:23:43,013
+checks on the response. Use the fluent given-when-then for most tests and the imperative Response
+
+258
+00:23:43,013 --> 00:23:49,152
+capture when you need imperative control or to inspect intermediate values for debug output.
+
+259
+00:23:49,152 --> 00:23:55,290
+A common mistake is forgetting static imports for the given and matcher methods, which makes
+
+260
+00:23:55,290 --> 00:24:02,430
+tests verbose and harder to read; fix that by adding the static import for io.restassured.RestAssured.given
+
+261
+00:24:02,430 --> 00:24:08,435
+and the Hamcrest matchers you use. Another frequent error is asserting content type with a
+
+262
+00:24:08,435 --> 00:24:15,909
+mismatched string; prefer consistent representations like application slash json and verify both the status code
+
+263
+00:24:15,909 --> 00:24:22,181
+and content type when appropriate. Also, do not rely solely on these functional assertions for
+
+264
+00:24:22,181 --> 00:24:27,986
+complete coverage — they validate behavior but are not a substitute for load testing or
+
+265
+00:24:27,986 --> 00:24:33,858
+comprehensive security testing. To run this test you can either use your IDE test runner
+
+266
+00:24:33,858 --> 00:24:43,666
+or Maven. From the terminal run mvn -Dtest=com.course.api.tests.BasicsTest#healthCheckShowsTheCoreGivenWhenThenFlow test to run a single method, or
+
+267
+00:24:43,666 --> 00:24:50,339
+mvn -Dtest=com.course.api.tests.BasicsTest test to run the class, or simply mvn test to run the full
+
+268
+00:24:50,339 --> 00:24:56,544
+suite. Running both single tests and the whole suite frequently helps you iterate quickly and
+
+269
+00:24:56,544 --> 00:25:02,416
+then validate integration across tests. Once you can write and run these basic tests and
+
+270
+00:25:02,416 --> 00:25:08,688
+understand static imports and specs, we’ll move on to more advanced assertions and JSON schema
+
+271
+00:25:08,688 --> 00:25:11,624
+validation to strengthen your API contracts.
+
+272
+00:25:11,624 --> 00:25:17,206
+You care about this lesson because logging is where slow debugging turns into fast fixes.
+
+273
+00:25:17,206 --> 00:25:21,723
+When a test fails in CI or on your machine, the first question is almost
+
+274
+00:25:21,723 --> 00:25:26,364
+always: what did the client actually send, and what did the server return?
+
+275
+00:25:26,364 --> 00:25:31,570
+If you can answer that quickly and safely, you shorten the feedback loop and reduce
+
+276
+00:25:31,570 --> 00:25:37,654
+the time you spend guessing. Start with a simple mental model: tests are conversation transcripts
+
+277
+00:25:37,654 --> 00:25:42,672
+between your test client and the API. The transcript has two parts — the request
+
+278
+00:25:42,672 --> 00:25:45,746
+you produce, and the response the server returns.
+
+279
+00:25:45,746 --> 00:25:50,764
+Good logging records just enough of that transcript to know which side is wrong.
+
+280
+00:25:50,764 --> 00:25:56,221
+Too little logging and you waste time recreating the scenario; too much logging and you
+
+281
+00:25:56,221 --> 00:26:00,110
+risk flooding CI output with noise and leaking sensitive data.
+
+282
+00:26:00,110 --> 00:26:04,751
+The verified BaseApiTest shows two concrete controls baked into the suite.
+
+283
+00:26:04,751 --> 00:26:14,034
+First, RestAssured.enableLoggingOfRequestAndResponseIfValidationFails tells REST Assured to capture and print request and response details only when
+
+284
+00:26:14,034 --> 00:26:19,554
+an assertion fails. That means your passing tests stay quiet; failures give you context.
+
+285
+00:26:19,554 --> 00:26:27,394
+Second, the RequestSpecBuilder used to build jsonRequest intentionally logs only the HTTP method with .log(LogDetail.METHOD).
+
+286
+00:26:27,394 --> 00:26:33,040
+That config gives you a low-noise baseline during every request, and more detail only when
+
+287
+00:26:33,040 --> 00:26:38,810
+a validation failure triggers the conditional logger. When I describe the code, think of the
+
+288
+00:26:38,810 --> 00:26:48,846
+intent, not every symbol. Calling RestAssured.enableLoggingOfRequestAndResponseIfValidationFails registers a global behavior: save detailed request and response
+
+289
+00:26:48,846 --> 00:26:55,495
+info for failing tests. The RequestSpecBuilder call .log with LogDetail.METHOD configures the spec to show
+
+290
+00:26:55,495 --> 00:27:00,199
+which HTTP method was used by default, rather than headers or body content.
+
+291
+00:27:00,199 --> 00:27:05,405
+A common mistake is turning on verbose request or response logging by default in CI
+
+292
+00:27:05,405 --> 00:27:09,545
+— for example, logging headers and full bodies for every test run.
+
+293
+00:27:09,545 --> 00:27:14,312
+That floods logs and can also reveal Authorization headers or cookie values.
+
+294
+00:27:14,312 --> 00:27:20,961
+To avoid that, prefer the conditional logging enabled in the BaseApiTest and avoid using LogDetail.HEADERS
+
+295
+00:27:20,961 --> 00:27:26,355
+or LogDetail.BODY in shared specs. If you ever do need to print headers for debugging,
+
+296
+00:27:26,355 --> 00:27:31,875
+make that change locally or in a short-lived branch and scrub or redact sensitive values
+
+297
+00:27:31,875 --> 00:27:37,582
+before committing. Another frequent error is reading assertion failures from the wrong end.
+
+298
+00:27:37,582 --> 00:27:42,538
+Read the stack or failure summary from the outside in: start with the test name
+
+299
+00:27:42,538 --> 00:27:48,183
+and failure message, then read the printed response status and body, then read the request
+
+300
+00:27:48,183 --> 00:27:55,271
+that produced it. The conditional logging pattern produces exactly that useful outside-in transcript on failures,
+
+301
+00:27:55,271 --> 00:28:00,539
+which speeds diagnosis. Keep in mind logging by itself is not a substitute for other
+
+302
+00:28:00,539 --> 00:28:06,749
+observability. If the server is flaky or the issue depends on intermediate infrastructure, you will
+
+303
+00:28:06,749 --> 00:28:12,457
+still need server-side logs, metrics, or trace IDs that link request IDs between client and
+
+304
+00:28:12,457 --> 00:28:18,353
+server. REST Assured’s logging helps you identify the failing request and response but it does
+
+305
+00:28:18,353 --> 00:28:24,374
+not replace application logs or distributed tracing. When you practice, run the test suite, then
+
+306
+00:28:24,374 --> 00:28:30,145
+deliberately cause a failing assertion so the conditional logger prints the full transcript.
+
+307
+00:28:30,145 --> 00:28:35,288
+Inspect the output to understand what went wrong and then fix the assertion or the
+
+308
+00:28:35,288 --> 00:28:41,310
+test data. That pattern — quiet passing runs, informative failing runs, and careful avoidance of
+
+309
+00:28:41,310 --> 00:28:47,269
+logging secrets — prepares you to move into environment configuration next, where base URIs and
+
+310
+00:28:47,269 --> 00:28:51,032
+dynamic ports change the addresses you log and test against.
+
+311
+00:28:51,032 --> 00:28:56,871
+This lesson matters because tests that hardcode full URLs or repeat setup in every test
+
+312
+00:28:56,871 --> 00:29:02,441
+become brittle and noisy. If the server address changes, you want a single place to
+
+313
+00:29:02,441 --> 00:29:09,219
+update it. If every test repeats headers and content-type, you waste time and invite inconsistencies.
+
+314
+00:29:09,219 --> 00:29:14,454
+The mental model to adopt is that an API request is composed of two orthogonal
+
+315
+00:29:14,454 --> 00:29:18,145
+pieces: the environment location and the resource path.
+
+316
+00:29:18,145 --> 00:29:23,313
+The location is where the server runs — host, port, scheme — and the resource
+
+317
+00:29:23,313 --> 00:29:26,803
+path is the API surface you exercise on that server.
+
+318
+00:29:26,803 --> 00:29:33,514
+The verified BaseApiTest demonstrates this separation. RestAssured.baseURI sets the host and scheme.
+
+319
+00:29:33,514 --> 00:29:40,091
+RestAssured.port assigns the port and, in the local test server scenario, it comes from api.port()
+
+320
+00:29:40,091 --> 00:29:44,520
+so the suite adapts to whatever free port the TestApiServer picks.
+
+321
+00:29:44,520 --> 00:29:50,023
+That dynamic port is essential for parallel or local runs where a fixed port could
+
+322
+00:29:50,023 --> 00:29:56,533
+conflict. Treat the base URI and port as the environment configuration and never concatenate them
+
+323
+00:29:56,533 --> 00:30:02,842
+with resource paths inside your individual tests. RequestSpecBuilder is the other key element.
+
+324
+00:30:02,842 --> 00:30:09,352
+The jsonRequest object shows how to capture common JSON defaults once: setBasePath with "/api" so
+
+325
+00:30:09,352 --> 00:30:16,197
+tests only specify subpaths like /books or /search; setContentType and setAccept ensure the client and
+
+326
+00:30:16,197 --> 00:30:24,452
+server speak the same format; addHeader adds a test-suite header consistently; and .log(LogDetail.METHOD) keeps per-request
+
+327
+00:30:24,452 --> 00:30:31,499
+noise low. By creating a RequestSpecification once in a BeforeAll lifecycle method, you prevent duplicate
+
+328
+00:30:31,499 --> 00:30:34,787
+setup across every test file and reduce mistakes.
+
+329
+00:30:34,787 --> 00:30:42,572
+When I describe the code, listen for intent: setting RestAssured.baseURI to "http://127.0.0.1" establishes the host,
+
+330
+00:30:42,572 --> 00:30:49,216
+and RestAssured.port equals api.port tells the test runner to use whatever port the embedded server
+
+331
+00:30:49,216 --> 00:30:57,605
+opened. The RequestSpecBuilder builds jsonRequest so each test can call given().spec(jsonRequest) and avoid repeating headers
+
+332
+00:30:57,605 --> 00:31:04,316
+and content negotiation. A common mistake is concatenating base URLs and paths in tests—writing full
+
+333
+00:31:04,316 --> 00:31:11,028
+URLs or building query strings manually—which breaks the separation and leads to duplicated code and
+
+334
+00:31:11,028 --> 00:31:18,209
+harder changes. Avoid this by always using the request spec and relative paths like get("/books/{bookId}").
+
+335
+00:31:18,209 --> 00:31:24,517
+Another frequent slip is hardcoding a port number; prefer dynamic assignment so local runs and
+
+336
+00:31:24,517 --> 00:31:29,953
+CI runs don’t collide. Note that structuring the base URI, port, and specs is not
+
+337
+00:31:29,953 --> 00:31:34,517
+sufficient for managing multiple deployment environments on its own.
+
+338
+00:31:34,517 --> 00:31:42,906
+To target staging, production, or feature environments you still need configuration management or environment-aware profiles,
+
+339
+00:31:42,906 --> 00:31:47,268
+secrets handling for credentials, and possibly runtime overrides.
+
+340
+00:31:47,268 --> 00:31:53,912
+The pattern here is the foundation; complete environment management requires a configuration layer.
+
+341
+00:31:53,912 --> 00:32:01,898
+In practice, once your BaseApiTest centralizes environment location and request defaults, individual tests become short
+
+342
+00:32:01,898 --> 00:32:08,140
+and focused on resource behavior, not plumbing. That clarity prepares you for the next topic:
+
+343
+00:32:08,140 --> 00:32:13,844
+how to pass identifiers and filters into those resource calls in a safe, readable way
+
+344
+00:32:13,844 --> 00:32:15,992
+using path and query parameters.
+
+345
+00:32:15,992 --> 00:32:21,763
+This lesson matters because parameters are how you tell an API which resource you want
+
+346
+00:32:21,763 --> 00:32:27,535
+and how you want it filtered. If you build URLs by concatenating strings you introduce
+
+347
+00:32:27,535 --> 00:32:34,178
+encoding errors and ugly, hard-to-read tests. The mental model to keep is: path parameters identify
+
+348
+00:32:34,178 --> 00:32:38,742
+a specific resource, query parameters refine or filter a collection.
+
+349
+00:32:38,742 --> 00:32:43,506
+Readability and correctness come from using the right tool for the job.
+
+350
+00:32:43,506 --> 00:32:54,915
+The RequestInputsTest shows practical usage. For filters and searches, the test calls given().spec(jsonRequest).queryParam("author", "joshua").queryParam("minYear", 2010)
+
+351
+00:32:54,915 --> 00:33:01,961
+and then .get("/search"). That expresses intent clearly: the resource is /search and the query parameters
+
+352
+00:33:01,961 --> 00:33:12,161
+narrow results. For resource identity, use path parameters: given().spec(jsonRequest).pathParam("bookId", 1) followed by .get("/books/{bookId}") gives a
+
+353
+00:33:12,161 --> 00:33:18,067
+readable URL and lets REST Assured safely substitute and encode the value into the path.
+
+354
+00:33:18,067 --> 00:33:23,301
+When I describe the code, focus on purpose: queryParam adds a key and value to
+
+355
+00:33:23,301 --> 00:33:28,737
+the request's query string; pathParam binds a name to a value used in a templated
+
+356
+00:33:28,737 --> 00:33:34,106
+path. REST Assured handles encoding for you, so you do not have to escape spaces
+
+357
+00:33:34,106 --> 00:33:38,669
+or special characters manually — that reduces a whole class of bugs.
+
+358
+00:33:38,669 --> 00:33:46,118
+A common mistake is concatenating parameters into the URL string yourself, like building "/search?author=" plus
+
+359
+00:33:46,118 --> 00:33:51,956
+value. That leads to mistakes with encoding and duplicate question marks or ampersands.
+
+360
+00:33:51,956 --> 00:33:57,660
+Another mistake is asserting only the status code and assuming the parameters worked.
+
+361
+00:33:57,660 --> 00:34:02,089
+Instead, assert the effect of the parameters on the response body.
+
+362
+00:34:02,089 --> 00:34:07,592
+The provided search test checks that the result has size one and that the returned
+
+363
+00:34:07,592 --> 00:34:14,303
+book title and year match expectations; that proves the filtering actually changed the returned set,
+
+364
+00:34:14,303 --> 00:34:19,001
+not merely the response code. Be aware this technique also has limits.
+
+365
+00:34:19,001 --> 00:34:24,906
+Query and path parameter handling in REST Assured is great for common REST patterns, but
+
+366
+00:34:24,906 --> 00:34:33,697
+complex server-side query languages or multi-parameter semantics sometimes need deeper contract checks or server-side verification.
+
+367
+00:34:33,697 --> 00:34:41,348
+For example, proving sorting or multi-field filtering works correctly may require multiple assertions or comparing
+
+368
+00:34:41,348 --> 00:34:47,320
+full response sets rather than single checks. When you run these tests, prefer named path
+
+369
+00:34:47,320 --> 00:34:54,434
+templates like /books/{bookId} for clarity and let REST Assured substitute types like integers or strings.
+
+370
+00:34:54,434 --> 00:35:00,071
+For queries, use queryParam repeatedly rather than trying to build the whole string.
+
+371
+00:35:00,071 --> 00:35:05,573
+Doing so keeps tests readable and safe, and it flows naturally into the next topic
+
+372
+00:35:05,573 --> 00:35:12,553
+where you will intentionally control Accept and Content-Type, send custom headers, and capture cookies —
+
+373
+00:35:12,553 --> 00:35:17,720
+all inputs that combine with path and query parameters to shape API behavior.
+
+374
+00:35:17,720 --> 00:35:24,175
+You need this lesson because Accept, Content-Type, custom headers and cookies are how clients and
+
+375
+00:35:24,175 --> 00:35:29,898
+servers agree on format and state. If you don’t set them intentionally, the server may
+
+376
+00:35:29,898 --> 00:35:34,356
+return a different media type or create a new session unexpectedly.
+
+377
+00:35:34,356 --> 00:35:40,678
+The mental model to use is: headers negotiate format and provide context; cookies carry session
+
+378
+00:35:40,678 --> 00:35:44,338
+state; the request body format must match Content-Type.
+
+379
+00:35:44,338 --> 00:35:49,861
+Choose the right input mechanism for the shape of data — JSON bodies for structured
+
+380
+00:35:49,861 --> 00:35:55,052
+APIs, form parameters for HTML form endpoints, and multipart for file uploads.
+
+381
+00:35:55,052 --> 00:36:04,834
+The suite’s jsonRequest shows content negotiation in practice: setContentType(ContentType.JSON) and setAccept(ContentType.JSON) make the client say
+
+382
+00:36:04,834 --> 00:36:07,429
+what it sends and what it expects back.
+
+383
+00:36:07,429 --> 00:36:16,878
+The RequestInputsTest demonstrates cookies: the captureAndReuseCookies test calls get("/cookies"), extracts a cookie named course_session from
+
+384
+00:36:16,878 --> 00:36:22,202
+the response, then builds a new Cookie and sends it back in a follow-up request.
+
+385
+00:36:22,202 --> 00:36:29,122
+That flow shows how to capture server-set cookies and reuse them to exercise session-dependent behavior.
+
+386
+00:36:29,122 --> 00:36:35,111
+When I describe the code, note the intent: setContentType tells the server the body format
+
+387
+00:36:35,111 --> 00:36:40,169
+you’re sending; setAccept tells the server which response format you prefer.
+
+388
+00:36:40,169 --> 00:36:47,622
+The cookie example uses .extract().cookie("course_session") to pull the session value from the response and then
+
+389
+00:36:47,622 --> 00:36:53,677
+new Cookie.Builder("course_session", session).build() to attach it to a subsequent request.
+
+390
+00:36:53,677 --> 00:36:59,800
+A common mistake is assuming an endpoint will return JSON without explicitly setting Accept.
+
+391
+00:36:59,800 --> 00:37:04,591
+That can cause a 406 Not Acceptable or lead the server to return HTML or
+
+392
+00:37:04,591 --> 00:37:11,578
+plain text, breaking JSON assertions. Avoid this by setting Accept and Content-Type intentionally in your
+
+393
+00:37:11,578 --> 00:37:18,099
+shared request spec. Another frequent error is reusing raw cookie strings in logs; capture cookies
+
+394
+00:37:18,099 --> 00:37:21,427
+into variables and avoid printing them in CI logs.
+
+395
+00:37:21,427 --> 00:37:27,216
+Also know when a technique is not sufficient: cookies are fine for simple session flows
+
+396
+00:37:27,216 --> 00:37:33,870
+in tests, but for complex authentication with tokens, refresh flows, or CSRF protections you’ll need
+
+397
+00:37:33,870 --> 00:37:39,926
+dedicated token handling, credential storage, and sometimes an authentication helper class.
+
+398
+00:37:39,926 --> 00:37:46,980
+Similarly, choosing between formParam, multiPart, or JSON depends on the endpoint contract — use formParam
+
+399
+00:37:46,980 --> 00:37:53,900
+for application/x-www-form-urlencoded, multiPart for file uploads, and JSON for structured API payloads.
+
+400
+00:37:53,900 --> 00:38:01,087
+In practice, build common header collections into jsonRequest so tests don’t repeat Accept and Content-Type.
+
+401
+00:38:01,087 --> 00:38:06,877
+Use the cookie extraction pattern to test login, session reuse, and stateful endpoints.
+
+402
+00:38:06,877 --> 00:38:11,934
+Doing this consistently reduces flakiness and clarifies intent in each test.
+
+403
+00:38:11,934 --> 00:38:18,655
+With headers, cookies, and body formats under control, you’re ready to compose inputs with parameters
+
+404
+00:38:18,655 --> 00:38:23,912
+and assertions to validate real application behaviors in the rest of the suite.
+
+405
+00:38:23,912 --> 00:38:30,401
+This lesson matters because CRUD operations are the fundamental language of most REST APIs: creating
+
+406
+00:38:30,401 --> 00:38:36,436
+a resource, reading it back, fully replacing it, patching a small field, and finally deleting
+
+407
+00:38:36,436 --> 00:38:40,784
+it — each step has different semantics and different failure modes.
+
+408
+00:38:40,784 --> 00:38:46,105
+Before we talk syntax, form the mental model: treat each HTTP method as an intent,
+
+409
+00:38:46,105 --> 00:38:50,842
+not just a line of code. POST is intent to create and usually returns 201
+
+410
+00:38:50,842 --> 00:38:54,540
+with a Location header and a server-generated identifier.
+
+411
+00:38:54,540 --> 00:38:57,136
+GET is intent to read the current state.
+
+412
+00:38:57,136 --> 00:39:02,522
+PUT is intent to fully replace a resource; the result should reflect the entire new
+
+413
+00:39:02,522 --> 00:39:08,752
+representation. PATCH is intent to partially update; it should change only the specified fields.
+
+414
+00:39:08,752 --> 00:39:13,683
+DELETE is intent to remove the resource and commonly returns 204 No Content.
+
+415
+00:39:13,683 --> 00:39:18,680
+In tests you must assert both the API response and the system state after the
+
+416
+00:39:18,680 --> 00:39:23,936
+mutation — a successful 200 or 201 alone isn't enough to prove the system mutated
+
+417
+00:39:23,936 --> 00:39:28,933
+correctly. Now look at how that mental model maps to the code in the project.
+
+418
+00:39:28,933 --> 00:39:32,437
+The test creates a Book object and posts it to /books.
+
+419
+00:39:32,437 --> 00:39:38,731
+Notice the test expects status code 201, checks the Location header equals /api/books/4, and then
+
+420
+00:39:38,731 --> 00:39:43,403
+extracts the path id. In speech I'd describe that as: send a POST to the
+
+421
+00:39:43,403 --> 00:39:49,179
+books endpoint with a JSON body, expect Created, assert the Location header points to the
+
+422
+00:39:49,179 --> 00:39:53,007
+new resource, and pull the id value from the JSON response.
+
+423
+00:39:53,007 --> 00:39:57,744
+That id is reused as a path parameter for the subsequent GET, so the test
+
+424
+00:39:57,744 --> 00:40:01,054
+reads back the resource to assert the author field.
+
+425
+00:40:01,054 --> 00:40:05,920
+Next the test constructs a replacement Book and sends a PUT to the same id.
+
+426
+00:40:05,920 --> 00:40:11,241
+The expectation is a 200 and the title should be updated to the replacement value.
+
+427
+00:40:11,241 --> 00:40:16,108
+Then a PATCH call with a small map flips the available flag; again the test
+
+428
+00:40:16,108 --> 00:40:19,807
+asserts 200 and that the available property is now false.
+
+429
+00:40:19,807 --> 00:40:25,128
+Finally the DELETE returns 204, and a final GET confirms the resource is gone with
+
+430
+00:40:25,128 --> 00:40:28,373
+a 404 and a business error code of BOOK_NOT_FOUND.
+
+431
+00:40:28,373 --> 00:40:33,564
+A common mistake is to hardcode ids or to assume the Location header will always
+
+432
+00:40:33,564 --> 00:40:39,209
+contain the same numeric id. In the sample test the Location header is asserted against
+
+433
+00:40:39,209 --> 00:40:43,817
+a concrete string — that is fine in a controlled test DB, but in shared
+
+434
+00:40:43,817 --> 00:40:50,760
+environments you should extract the id dynamically from the response and avoid brittle fixed-id assertions.
+
+435
+00:40:50,760 --> 00:40:58,222
+The test shows correct extraction by calling extract().path("id") and then using pathParam("id", id) for subsequent
+
+436
+00:40:58,222 --> 00:41:02,895
+requests. That prevents race conditions and makes the workflow reusable.
+
+437
+00:41:02,895 --> 00:41:08,216
+Also be aware that asserting only response codes is not sufficient on its own: you
+
+438
+00:41:08,216 --> 00:41:13,666
+must verify state after the mutation by reading the resource back or by other means.
+
+439
+00:41:13,666 --> 00:41:20,545
+Likewise, these CRUD tests are not a substitute for broader integration, performance, or security testing.
+
+440
+00:41:20,545 --> 00:41:26,515
+They verify API behavior and state transitions, but they don't guarantee data integrity in a
+
+441
+00:41:26,515 --> 00:41:32,679
+separate datastore or cover non-API side effects. As you practice this workflow in the verified
+
+442
+00:41:32,679 --> 00:41:38,195
+project you will see the pattern of create, extract id, read, put, patch, delete, and
+
+443
+00:41:38,195 --> 00:41:44,944
+verify absent state repeated. That pattern is the backbone of production-minded API frameworks and leads
+
+444
+00:41:44,944 --> 00:41:50,979
+directly into writing robust assertions and extraction logic, which is the next skill we will
+
+445
+00:41:50,979 --> 00:41:51,368
+cover.
+
+446
+00:41:51,368 --> 00:41:56,093
+This lesson matters because assertions tell you what went wrong and where.
+
+447
+00:41:56,093 --> 00:42:02,286
+Before we jump into the specifics, form a layered mental model: start with transport-level checks
+
+448
+00:42:02,286 --> 00:42:08,798
+like status codes and response time; then validate protocol-level items such as Content-Type and cache
+
+449
+00:42:08,798 --> 00:42:15,693
+headers; then assert contract-level keys and types in the JSON body; finally apply business-level assertions
+
+450
+00:42:15,693 --> 00:42:22,014
+that express domain rules. Organizing checks in layers clarifies failures and makes tests easier to
+
+451
+00:42:22,014 --> 00:42:26,484
+maintain. Look at the project example to see these layers in practice.
+
+452
+00:42:26,484 --> 00:42:31,719
+The first test calls GET on /books/1 and asserts the status code using a composite
+
+453
+00:42:31,719 --> 00:42:35,677
+matcher: it expects a value greater than 199 and equal to 200.
+
+454
+00:42:35,677 --> 00:42:41,551
+In plain speech: confirm the server responded successfully and specifically returned 200 OK.
+
+455
+00:42:41,551 --> 00:42:48,319
+Then the test checks the Content-Type header contains application/json, which is a protocol assertion that
+
+456
+00:42:48,319 --> 00:42:53,746
+the payload format is correct. Next it verifies that the root JSON contains the title
+
+457
+00:42:53,746 --> 00:42:59,492
+key, a contract assertion that the response shape includes that field, and then checks the
+
+458
+00:42:59,492 --> 00:43:03,961
+genre equals software, which is a business assertion about the domain.
+
+459
+00:43:03,961 --> 00:43:09,580
+Finally it asserts the response time is less than two thousand milliseconds — treat this
+
+460
+00:43:09,580 --> 00:43:15,645
+as a budget, not a load test. The second test demonstrates extraction combined with assertions.
+
+461
+00:43:15,645 --> 00:43:20,945
+It GETs the /books collection and asserts that title contains a known item and that
+
+462
+00:43:20,945 --> 00:43:23,754
+every year in the list is greater than 2000.
+
+463
+00:43:23,754 --> 00:43:29,564
+Then it extracts the entire response and uses JsonPath to collect titles of available books
+
+464
+00:43:29,564 --> 00:43:35,565
+via a findAll expression, asserting with AssertJ that the list contains exactly Clean Code and
+
+465
+00:43:35,565 --> 00:43:41,375
+Effective Java. Describe that in speech as: fetch the collection, assert a few contract and
+
+466
+00:43:41,375 --> 00:43:47,824
+business properties inline, then pull the JSON payload into a JsonPath object and run domain-specific
+
+467
+00:43:47,824 --> 00:43:53,315
+queries on it for more complex assertions. A common mistake is to mix unrelated checks
+
+468
+00:43:53,315 --> 00:43:58,678
+in a single assertion so failures are ambiguous — for example relying only on status
+
+469
+00:43:58,678 --> 00:44:03,019
+code to indicate success without checking Content-Type or body keys.
+
+470
+00:44:03,019 --> 00:44:08,382
+You will end up debugging whether the server returned HTML error pages, a JSON error
+
+471
+00:44:08,382 --> 00:44:14,639
+object, or a service-level failure. Avoid this by asserting at least one protocol-level header and
+
+472
+00:44:14,639 --> 00:44:20,705
+one contract-level key alongside the status code. Also note when a technique is not sufficient:
+
+473
+00:44:20,705 --> 00:44:26,898
+response-time assertions in these tests act as performance budgets; they are not a substitute for
+
+474
+00:44:26,898 --> 00:44:33,729
+proper load or stress testing. Similarly, Hamcrest equality and range matchers are excellent for expressing
+
+475
+00:44:33,729 --> 00:44:41,072
+expectations but don't replace end-to-end validations that require database checks or external system verification.
+
+476
+00:44:41,072 --> 00:44:47,839
+Understanding these layered assertions prepares you to write clearer, more actionable tests and to extract
+
+477
+00:44:47,839 --> 00:44:54,863
+structured data for richer domain checks; next we'll practice combining assertions with extraction patterns to
+
+478
+00:44:54,863 --> 00:44:57,608
+drive more meaningful business validations.
+
+479
+00:44:57,608 --> 00:45:03,751
+This lesson matters because assertions are where tests become useful to the business: they translate
+
+480
+00:45:03,751 --> 00:45:06,945
+a raw JSON response into a yes-or-no about behavior.
+
+481
+00:45:06,945 --> 00:45:11,797
+If your assertions are either too strict or too vague, you either get a brittle
+
+482
+00:45:11,797 --> 00:45:16,588
+suite that breaks on harmless changes or a set of tests that miss regressions.
+
+483
+00:45:16,588 --> 00:45:21,072
+We will build a mental model for when to use exact JSON body matchers and
+
+484
+00:45:21,072 --> 00:45:24,881
+when to use flexible expressions that tolerate expected churn.
+
+485
+00:45:24,881 --> 00:45:30,655
+Start with the mental model: think of assertions as two orthogonal decisions—shape and intent.
+
+486
+00:45:30,655 --> 00:45:35,200
+Shape is structural: does the response have the keys and arrays we expect.
+
+487
+00:45:35,200 --> 00:45:39,438
+Intent is business meaning: does the content reflect the right state.
+
+488
+00:45:39,438 --> 00:45:44,660
+For example, asserting that the root object contains a key called title checks shape.
+
+489
+00:45:44,660 --> 00:45:48,959
+Asserting that genre equals software checks intent against a contract.
+
+490
+00:45:48,959 --> 00:45:54,979
+REST Assured's body matchers let you express both in one fluent chain, combining Hamcrest matchers
+
+491
+00:45:54,979 --> 00:46:01,736
+like hasKey, hasItem, everyItem, allOf, and containsString to describe both shape and intent in human-readable
+
+492
+00:46:01,736 --> 00:46:07,325
+predicates. Before we look at syntax, imagine a specific example from the course project: a
+
+493
+00:46:07,325 --> 00:46:11,809
+GET on books slash one should return a JSON object with a title and genre
+
+494
+00:46:11,809 --> 00:46:16,908
+software, and it should be fast. The test in the project composes those checks: the
+
+495
+00:46:16,908 --> 00:46:21,576
+request spec is applied, we GET books slash one, and then we assert that the
+
+496
+00:46:21,576 --> 00:46:26,920
+status code is exactly two hundred while also using allOf and greaterThan to show other
+
+497
+00:46:26,920 --> 00:46:33,431
+acceptable outcomes. We assert the Content-Type header contains application slash json, we assert the JSON
+
+498
+00:46:33,431 --> 00:46:37,239
+root has a title key, and we assert the genre equals software.
+
+499
+00:46:37,239 --> 00:46:41,416
+Finally, time is asserted to be less than two thousand milliseconds.
+
+500
+00:46:41,416 --> 00:46:46,515
+Now the mental model meets syntax: use hasKey to assert presence of a JSON property
+
+501
+00:46:46,515 --> 00:46:52,657
+at the root, equalTo for strict equality when the business contract requires it, containsString when
+
+502
+00:46:52,657 --> 00:46:57,878
+you only care that a header includes a substring, hasItem when checking that an array
+
+503
+00:46:57,878 --> 00:47:03,284
+contains a specific entry, and everyItem for a predicate that must hold for every member
+
+504
+00:47:03,284 --> 00:47:08,628
+of a collection. Use allOf to combine multiple matchers for a single assertion when you
+
+505
+00:47:08,628 --> 00:47:12,006
+want to express compound constraints on a single value.
+
+506
+00:47:12,006 --> 00:47:18,149
+A common mistake is asserting volatile fields too strictly—like testing exact timestamps or IDs that
+
+507
+00:47:18,149 --> 00:47:22,141
+the service can legitimately change. That makes your suite noisy.
+
+508
+00:47:22,141 --> 00:47:28,222
+Avoid this by choosing flexible matchers for volatile fields or moving those checks into extraction
+
+509
+00:47:28,222 --> 00:47:31,416
+and targeted assertions if the business requires it.
+
+510
+00:47:31,416 --> 00:47:36,576
+Also avoid relying only on a single matcher; for example, checking just that a title
+
+511
+00:47:36,576 --> 00:47:41,367
+appears somewhere in an array is fine, but it’s not sufficient on its own when
+
+512
+00:47:41,367 --> 00:47:44,377
+you need to guarantee order or exact composition.
+
+513
+00:47:44,377 --> 00:47:49,660
+Write failure messages and assertion structure so that when a test fails the intent is
+
+514
+00:47:49,660 --> 00:47:55,863
+obvious: rather than an opaque equality mismatch, structure your test and Java-side assertions to say
+
+515
+00:47:55,863 --> 00:48:00,593
+"expected list of available titles to contain Clean Code and Effective Java".
+
+516
+00:48:00,593 --> 00:48:05,077
+This phrasing maps directly to the business requirement and helps triage.
+
+517
+00:48:05,077 --> 00:48:10,667
+Finally, know when body matchers are not sufficient on their own: complex business rules or
+
+518
+00:48:10,667 --> 00:48:15,704
+cross-field invariants often read better when you extract JSON and assert in Java.
+
+519
+00:48:15,704 --> 00:48:20,741
+That leads us directly to the next lesson, where we extract JSON with JsonPath and
+
+520
+00:48:20,741 --> 00:48:26,576
+GPath, move complex predicates into Java for clarity, and avoid brittle index-based assertions.
+
+521
+00:48:26,576 --> 00:48:29,431
+This lesson matters because some business rules can't be expressed cleanly with inline body matchers:
+
+522
+00:48:29,431 --> 00:48:31,946
+you need to extract values, filter collections, and run assertions in Java where you have
+
+523
+00:48:31,946 --> 00:48:34,830
+clearer control over intent and error reporting. Extraction is the bridge from declarative matching to
+
+524
+00:48:34,830 --> 00:48:37,543
+imperative business logic. The mental model: treat the JSON response as a navigable object graph
+
+525
+00:48:37,543 --> 00:48:39,833
+that you can query. Use JsonPath and GPath to select nodes, and then decide where
+
+526
+00:48:39,833 --> 00:48:42,037
+to assert. Small, local checks are often fine with REST Assured body matchers.
+
+527
+00:48:42,037 --> 00:48:44,157
+Complex, multi-field or ordered assertions belong in Java after extraction.
+
+528
+00:48:44,157 --> 00:48:46,729
+Think of extraction as serialization from textual JSON into typed Java values that you then
+
+529
+00:48:46,729 --> 00:48:48,482
+assert using assertion libraries for clearer failure messages.
+
+530
+00:48:48,482 --> 00:48:51,647
+Look at the project's extractCollectionsWithJsonPathAndApplyBusinessAssertions test to see this model in action.
+
+531
+00:48:51,647 --> 00:48:53,994
+The test issues a GET on books, makes a couple of concise body assertions—the title
+
+532
+00:48:53,994 --> 00:48:56,735
+array hasItem Effective Java and everyItem in year is greater than two thousand—then extracts the
+
+533
+00:48:56,735 --> 00:48:59,420
+entire Response object. From that response we construct a JsonPath helper and call getList with
+
+534
+00:48:59,420 --> 00:49:02,077
+a GPath expression findAll { it.available }.title to collect titles only from available books.
+
+535
+00:49:02,077 --> 00:49:05,074
+Finally, assertThat from AssertJ is used to check that the availableTitles list containsExactly Clean Code
+
+536
+00:49:05,074 --> 00:49:08,409
+and Effective Java. This separation keeps the readability: the REST Assured matchers capture straightforward API-level
+
+537
+00:49:08,409 --> 00:49:11,631
+contracts, while Java-side assertions capture a business requirement about which titles should be marked available
+
+538
+00:49:11,631 --> 00:49:14,203
+and in what order. When extracting, remember to choose the correct return type: getList can
+
+539
+00:49:14,203 --> 00:49:15,899
+produce a typed list; getString or getInt for single values.
+
+540
+00:49:15,899 --> 00:49:18,528
+Avoid brittle index-only assertions like asserting that title at index zero equals something.
+
+541
+00:49:18,528 --> 00:49:20,902
+Such checks break when the server changes ordering or when pagination is introduced.
+
+542
+00:49:20,902 --> 00:49:23,587
+Instead, filter with find or findAll to target items by predicate, then assert presence, order,
+
+543
+00:49:23,587 --> 00:49:26,329
+or composition on the resulting collection. A common mistake is trying to express complex filters
+
+544
+00:49:26,329 --> 00:49:29,184
+entirely with inline matchers when readability suffers. Move those checks into Java for clearer error
+
+545
+00:49:29,184 --> 00:49:32,406
+messages and to leverage richer assertion libraries. Also, avoid over-extraction: extracting every field into Java
+
+546
+00:49:32,406 --> 00:49:33,876
+when a single body matcher would suffice adds noise.
+
+547
+00:49:33,876 --> 00:49:36,731
+Extraction is not sufficient on its own either: pulling data into Java doesn't replace contract-level
+
+548
+00:49:36,731 --> 00:49:39,868
+tests. Keep a balance—use body matchers for contract-level, fast checks, and extraction for multi-step business
+
+549
+00:49:39,868 --> 00:49:43,995
+assertions. Finally, use clear, business-oriented failure messages in your Java assertions: prefer assertThat(availableTitles).containsExactly(...
+
+550
+00:49:43,995 --> 00:49:46,256
+) rather than multiple low-level assertions that make diagnosing a failure slow.
+
+551
+00:49:46,256 --> 00:49:48,433
+This practice makes CI logs actionable and keeps the test suite maintainable.
+
+552
+00:49:48,433 --> 00:49:51,542
+Next, we'll apply these extraction techniques to build resilient, readable assertions inside the framework and
+
+553
+00:49:51,542 --> 00:49:54,679
+avoid brittle practices like index-only checks while preparing to parameterize tests and reuse extracted values
+
+554
+00:49:54,679 --> 00:49:55,160
+across scenarios.
+
+555
+00:49:55,160 --> 00:50:01,001
+This lesson matters because many real-world APIs still return XML and the way you navigate
+
+556
+00:50:01,001 --> 00:50:04,765
+XML determines how robust and maintainable your tests are.
+
+557
+00:50:04,765 --> 00:50:09,242
+If you treat XML like plain text you’ll create fragile string checks.
+
+558
+00:50:09,242 --> 00:50:15,083
+Instead, build a mental model where the response becomes a parsed tree: elements are nodes
+
+559
+00:50:15,083 --> 00:50:21,119
+you can descend into, attributes are properties on those nodes, and collections are lists you
+
+560
+00:50:21,119 --> 00:50:26,894
+can query with GPath-style expressions. Once you see the XML as a navigable object graph,
+
+561
+00:50:26,894 --> 00:50:34,487
+choosing assertions becomes straightforward — you assert nodes, attributes, sizes, and derived selections rather than
+
+562
+00:50:34,487 --> 00:50:39,614
+slicing strings. In the verified project you can see this approach in practice.
+
+563
+00:50:39,614 --> 00:50:45,520
+The test requests application slash xml by setting Accept to application slash xml and then
+
+564
+00:50:45,520 --> 00:50:50,711
+asserts the structure using body calls. Think of the body method as a bridge: on
+
+565
+00:50:50,711 --> 00:50:55,968
+the left you provide an expression that navigates the parsed XML tree, and on the
+
+566
+00:50:55,968 --> 00:50:59,278
+right you provide a matcher for the expected value.
+
+567
+00:50:59,278 --> 00:51:04,534
+For example, you can call catalog dot book dot size parentheses to get the number
+
+568
+00:51:04,534 --> 00:51:09,531
+of book elements underneath the catalog element, and then assert equalTo two.
+
+569
+00:51:09,531 --> 00:51:14,204
+That expresses intent clearly: I expect two book elements under catalog.
+
+570
+00:51:14,204 --> 00:51:19,071
+When you need a specific book by its id attribute, use a find closure: find
+
+571
+00:51:19,071 --> 00:51:23,484
+open brace it dot at id equals '2' close brace to pick the book node
+
+572
+00:51:23,484 --> 00:51:27,248
+whose id attribute equals two, and then ask for its title.
+
+573
+00:51:27,248 --> 00:51:32,375
+In the test you’ll see find { it.@id == '2' }.title compared to Effective Java.
+
+574
+00:51:32,375 --> 00:51:38,215
+Pronounced aloud, that reads: find the element where the attribute id equals two, then get
+
+575
+00:51:38,215 --> 00:51:43,472
+its title. A common mistake is treating element text and attributes the same way.
+
+576
+00:51:43,472 --> 00:51:49,248
+For example, writing a path that expects an attribute where only element text exists will
+
+577
+00:51:49,248 --> 00:51:52,817
+silently return null and make your assertion confusing.
+
+578
+00:51:52,817 --> 00:51:58,398
+Avoid this by checking the structure first — assert the collection size or assert that
+
+579
+00:51:58,398 --> 00:52:01,967
+the node exists — then assert the attribute or content.
+
+580
+00:52:01,967 --> 00:52:07,873
+Another frequent issue is forgetting to set Accept to application slash xml; the server may
+
+581
+00:52:07,873 --> 00:52:13,454
+return JSON or a default content type and your XPath-style expressions will not apply.
+
+582
+00:52:13,454 --> 00:52:19,489
+The verified test shows the Accept header explicitly, which makes the intent clear and avoids
+
+583
+00:52:19,489 --> 00:52:25,200
+type mismatches. Namespaces and schema validation are necessary in many production APIs.
+
+584
+00:52:25,200 --> 00:52:31,106
+Namespaces change how you address nodes: you often have to register the namespace prefix or
+
+585
+00:52:31,106 --> 00:52:38,374
+use local-name expressions. Schema validation gives you a higher-confidence check than XPath assertions alone by
+
+586
+00:52:38,374 --> 00:52:44,085
+validating the entire document against an XSD; it’s something you add to your suite when
+
+587
+00:52:44,085 --> 00:52:51,029
+structural compliance matters. Note that basic XmlPath assertions are powerful, but they are not sufficient
+
+588
+00:52:51,029 --> 00:52:57,454
+on their own for guaranteeing contract compliance: use schema validation or contract tests when you
+
+589
+00:52:57,454 --> 00:53:01,542
+need strict guarantees about element types and required fields.
+
+590
+00:53:01,542 --> 00:53:08,162
+As you explore the code in src test java com course api tests 07_MultipartXmlAndTimingTest.java, watch
+
+591
+00:53:08,162 --> 00:53:13,288
+how assertions express structure and intent rather than line-oriented matching.
+
+592
+00:53:13,288 --> 00:53:18,805
+That clarity makes tests easier to maintain, and next you’ll learn how to capture and
+
+593
+00:53:18,805 --> 00:53:25,424
+inspect whole responses imperatively to support richer diagnostic output and more flexible assertions.
+
+594
+00:53:25,424 --> 00:53:31,366
+This lesson matters because fluent given when then assertions are great for common checks, but
+
+595
+00:53:31,366 --> 00:53:36,550
+when a failure happens you often need a controlled way to inspect the raw response
+
+596
+00:53:36,550 --> 00:53:41,291
+and run richer checks. The mental model I want you to carry is this: fluent
+
+597
+00:53:41,291 --> 00:53:48,498
+assertions are your first-line, declarative checks for expected behavior; capturing a Response is an investigative
+
+598
+00:53:48,498 --> 00:53:54,313
+tool you use when you need to navigate data imperatively or apply more expressive assertions
+
+599
+00:53:54,313 --> 00:53:58,928
+from libraries like AssertJ. In the verified project you see both styles.
+
+600
+00:53:58,928 --> 00:54:05,250
+The BasicsTest class demonstrates the fluent style: set Accept to application slash json, invoke the
+
+601
+00:54:05,250 --> 00:54:10,307
+health endpoint, then chain statusCode, contentType, header and body assertions.
+
+602
+00:54:10,307 --> 00:54:15,743
+That path is compact and expressive. The class also includes an example where the test
+
+603
+00:54:15,743 --> 00:54:22,508
+captures a Response imperatively: Response response equals RestAssured.get slash api slash books slash two.
+
+604
+00:54:22,508 --> 00:54:27,185
+Read that as: make a simple GET request and hand back the Response object.
+
+605
+00:54:27,185 --> 00:54:33,697
+From that Response, you can call response.statusCode to get the numeric status and response.jsonPath to
+
+606
+00:54:33,697 --> 00:54:39,386
+obtain a JsonPath object for extracting fields. The test then uses AssertJ to assert those
+
+607
+00:54:39,386 --> 00:54:45,012
+values, for example asserting the status code equals 200 and that the author field equals
+
+608
+00:54:45,012 --> 00:54:51,144
+Joshua Bloch. Use this imperative approach when you need richer collection assertions or when you
+
+609
+00:54:51,144 --> 00:54:54,305
+want to print focused diagnostics only on failure.
+
+610
+00:54:54,305 --> 00:54:59,552
+For example, JsonPath gives you methods to extract lists and maps that you can pass
+
+611
+00:54:59,552 --> 00:55:06,316
+into AssertJ’s fluent collection assertions; AssertJ reads naturally in failure messages and helps you keep
+
+612
+00:55:06,316 --> 00:55:09,350
+a single reason for failure per assertion group.
+
+613
+00:55:09,350 --> 00:55:14,723
+That last point is important: tests are easier to debug when each assertion group has
+
+614
+00:55:14,723 --> 00:55:20,729
+one clear responsibility. A common mistake is bundling many unrelated checks into a single test
+
+615
+00:55:20,729 --> 00:55:25,913
+and then logging the entire response on failure; this floods the log and makes the
+
+616
+00:55:25,913 --> 00:55:31,602
+root cause hard to find. Avoid this by grouping assertions logically and printing only the
+
+617
+00:55:31,602 --> 00:55:37,228
+minimal response snippet you need — for instance, print the failing JSON node rather than
+
+618
+00:55:37,228 --> 00:55:42,096
+the whole body. Another mistake is relying on verbose printing in every test.
+
+619
+00:55:42,096 --> 00:55:47,153
+Printing the entire response all the time slows runs and obscures real failures.
+
+620
+00:55:47,153 --> 00:55:53,854
+Instead, prefer conditional diagnostics: capture the Response, run your assertions, and on failure log the
+
+621
+00:55:53,854 --> 00:56:00,428
+relevant parts. Note that capturing a Response and performing imperative assertions is not a replacement
+
+622
+00:56:00,428 --> 00:56:05,485
+for readable, declarative fluent assertions — both styles complement each other.
+
+623
+00:56:05,485 --> 00:56:12,250
+Fluent assertions are better for short, expressive checks and for integrating with test reports; imperative
+
+624
+00:56:12,250 --> 00:56:18,950
+response inspection is better for complex transformations, custom parsing, and advanced collection checks.
+
+625
+00:56:18,950 --> 00:56:24,197
+Open src test java com course api tests 01_BasicsTest.java to see examples of both.
+
+626
+00:56:24,197 --> 00:56:30,961
+Practice extracting JsonPath from a Response and using AssertJ collection assertions to get clearer failure
+
+627
+00:56:30,961 --> 00:56:38,105
+messages. After you’re comfortable with focused diagnostics and response extraction, you’ll be ready to structure
+
+628
+00:56:38,105 --> 00:56:44,237
+these checks inside your test framework and reuse them across suites for consistent reporting and
+
+629
+00:56:44,237 --> 00:56:45,248
+troubleshooting.
+
+630
+00:56:45,248 --> 00:56:46,675
+This lesson matters because when you send real requests to an API, the objects you
+
+631
+00:56:46,675 --> 00:56:48,172
+hand to the client determine whether the server receives a clear, predictable payload.
+
+632
+00:56:48,172 --> 00:56:49,825
+Poorly modeled request bodies cause flaky tests, ambiguous failures, and hidden bugs in the API
+
+633
+00:56:49,825 --> 00:56:51,269
+under test. So before you write a single REST call, understand the mental model for
+
+634
+00:56:51,269 --> 00:56:52,888
+representing request data as Java objects and how REST Assured turns those objects into JSON.
+
+635
+00:56:52,888 --> 00:56:54,332
+The mental model is simple: treat a POJO as a contractual adapter between your test
+
+636
+00:56:54,332 --> 00:56:55,881
+intent and the wire format. The POJO’s fields express intent — which values are required,
+
+637
+00:56:55,881 --> 00:56:56,908
+which are optional, and which are controlled by the server.
+
+638
+00:56:56,908 --> 00:56:58,474
+The mapping layer, whether Jackson or Gson, is a translator that converts that intent into
+
+639
+00:56:58,474 --> 00:57:00,075
+JSON keys and values. You should design your POJOs to make intent explicit: express optional
+
+640
+00:57:00,075 --> 00:57:01,763
+values with nullable types, use domain-friendly types for dates and enums, and prefer builders or
+
+641
+00:57:01,763 --> 00:57:03,173
+factories to construct realistic data instead of repeating literal maps in tests.
+
+642
+00:57:03,173 --> 00:57:03,834
+Look at the Book class in the project.
+
+643
+00:57:03,834 --> 00:57:05,488
+It has fields like id, title, author, year, genre, and available plus a no-argument constructor
+
+644
+00:57:05,488 --> 00:57:07,297
+and an all-arguments constructor. It exposes getters and setters, and it implements equals and hashCode.
+
+645
+00:57:07,297 --> 00:57:08,742
+That shape is what REST Assured will serialize when you pass an instance to body().
+
+646
+00:57:08,742 --> 00:57:10,117
+REST Assured will pick a JSON mapper from the classpath — if Jackson is present
+
+647
+00:57:10,117 --> 00:57:11,248
+it will use Jackson, if Gson is present it will use Gson — so the
+
+648
+00:57:11,248 --> 00:57:13,023
+exact rules for null-handling, date formatting, and enum naming come from that mapper’s configuration.
+
+649
+00:57:13,023 --> 00:57:14,902
+The practical consequence is: control the mapper choice via your dependencies and, when necessary, configure
+
+650
+00:57:14,902 --> 00:57:16,556
+the mapper to match the API’s expectations. For names and nulls, prefer explicit control rather
+
+651
+00:57:16,556 --> 00:57:18,261
+than relying on defaults. If your API treats missing fields differently from explicit null, decide
+
+652
+00:57:18,261 --> 00:57:19,671
+whether to leave the object field null or to omit it entirely, and configure your
+
+653
+00:57:19,671 --> 00:57:21,185
+mapper accordingly. For dates and enums, don’t use raw strings scattered in tests — use
+
+654
+00:57:21,185 --> 00:57:23,064
+domain types or converters, and consider writing small adapter methods that produce the exact representation
+
+655
+00:57:23,064 --> 00:57:24,561
+the server expects. The Book class shows a Boolean available and an Integer year; when
+
+656
+00:57:24,561 --> 00:57:26,058
+you create test data, be deliberate whether available is null, true, or false and what
+
+657
+00:57:26,058 --> 00:57:27,659
+that means for behavior. A common mistake is mutating a single POJO instance across multiple
+
+658
+00:57:27,659 --> 00:57:28,511
+tests or sharing the same instance between tests.
+
+659
+00:57:28,511 --> 00:57:29,451
+That leads to state leaking and intermittent failures.
+
+660
+00:57:29,451 --> 00:57:30,965
+Avoid it by using domain builders or factory methods that create fresh objects for each
+
+661
+00:57:30,965 --> 00:57:32,532
+test. A factory can also centralize sensible defaults — for example, a method that returns
+
+662
+00:57:32,532 --> 00:57:33,663
+a new Book with typical values and null id for creation requests.
+
+663
+00:57:33,663 --> 00:57:35,055
+Also be clear about limits: serialization to a POJO is not sufficient on its own
+
+664
+00:57:35,055 --> 00:57:36,691
+to prove a contract. POJO serialization ensures the request body looks correct from the client
+
+665
+00:57:36,691 --> 00:57:37,752
+side, but it doesn’t validate server-side contract stability.
+
+666
+00:57:37,752 --> 00:57:39,754
+Combine POJO-based tests with response-side validations such as schema checks or explicit assertions about returned
+
+667
+00:57:39,754 --> 00:57:41,216
+data. In the next lesson we will flip the direction — you will deserialize responses
+
+668
+00:57:41,216 --> 00:57:42,869
+into typed POJOs and handle collections and generics, including the TypeRef pattern used in the
+
+669
+00:57:42,869 --> 00:57:44,000
+tests to safely map lists of Book instances back into Java types.
+
+670
+00:57:44,000 --> 00:57:50,475
+This lesson matters because tests often need to inspect server responses as structured Java objects
+
+671
+00:57:50,475 --> 00:57:57,082
+rather than raw JSON strings. Mapping responses into POJOs makes assertions clearer, enables reuse of
+
+672
+00:57:57,082 --> 00:58:02,772
+equality and behavior checks, and integrates responses cleanly into further test logic.
+
+673
+00:58:02,772 --> 00:58:10,425
+But deserializing collections and generics introduces subtlety: Java’s type erasure prevents the runtime from knowing
+
+674
+00:58:10,425 --> 00:58:15,527
+the element type unless you help it, so you need a pattern to preserve generic
+
+675
+00:58:15,527 --> 00:58:21,806
+types when extracting responses. The mental model: when the server returns JSON, the mapper must
+
+676
+00:58:21,806 --> 00:58:26,842
+know both the structure and the element type to build the right Java objects.
+
+677
+00:58:26,842 --> 00:58:31,486
+For a single Book you can extract as Book.class; for a list of Book you
+
+678
+00:58:31,486 --> 00:58:35,607
+need a TypeRef that carries the generic information at runtime.
+
+679
+00:58:35,607 --> 00:58:40,185
+Think of TypeRef as a typed wrapper you hand to REST Assured so it can
+
+680
+00:58:40,185 --> 00:58:43,848
+reconstruct List of Book with the correct element class.
+
+681
+00:58:43,848 --> 00:58:50,454
+Designing your tests around this model prevents ambiguous mappings and gives you typed collections to
+
+682
+00:58:50,454 --> 00:58:54,902
+assert against. In the verified test file you can see both patterns.
+
+683
+00:58:54,902 --> 00:58:59,350
+The create test constructs a Book with a null id and sends it in the
+
+684
+00:58:59,350 --> 00:59:04,452
+request. After posting to /books the test extracts the response as Book.class.
+
+685
+00:59:04,452 --> 00:59:10,338
+That’s the simplest path: you declare the target type explicitly and REST Assured maps the
+
+686
+00:59:10,338 --> 00:59:16,160
+response. Note how the test asserts that the created id is positive rather than comparing
+
+687
+00:59:16,160 --> 00:59:22,439
+the whole object. That’s important because servers often inject fields such as ids or timestamps
+
+688
+00:59:22,439 --> 00:59:28,064
+that are not stable across test runs. For collections, the test uses new TypeRef<>() {
+
+689
+00:59:28,064 --> 00:59:32,512
+} in the as() call to deserialize the list returned from GET /books.
+
+690
+00:59:32,512 --> 00:59:38,464
+That anonymous TypeRef preserves the List of Book type information so the mapper can create
+
+691
+00:59:38,464 --> 00:59:43,435
+a List whose elements are Book instances. Once you have a typed list you can
+
+692
+00:59:43,435 --> 00:59:49,191
+make focused assertions like hasSize and extracting the title values for content checks.
+
+693
+00:59:49,191 --> 00:59:55,208
+A common mistake is comparing two deserialized objects or lists with equals when some fields
+
+694
+00:59:55,208 --> 01:00:00,768
+are assigned by the server or are volatile, such as timestamps or auto-generated ids.
+
+695
+01:00:00,768 --> 01:00:06,851
+That makes tests brittle. Avoid it by comparing only stable fields or writing custom equality
+
+696
+01:00:06,851 --> 01:00:14,373
+checks that ignore server-controlled fields. The example test demonstrates this practice by asserting id positivity
+
+697
+01:00:14,373 --> 01:00:20,652
+and matching specific fields like author and title instead of asserting complete equality with a
+
+698
+01:00:20,652 --> 01:00:27,323
+local template object. Also understand limits: deserialization into POJOs is not sufficient on its own
+
+699
+01:00:27,323 --> 01:00:33,472
+to prove the response contract. Mapping verifies a structural fit, but it won’t catch semantic
+
+700
+01:00:33,472 --> 01:00:40,274
+contract changes, missing required fields, or structural drift as reliably as a formal schema validation
+
+701
+01:00:40,274 --> 01:00:45,768
+can. In the same test file, JSON Schema validation is used alongside POJO mapping to
+
+702
+01:00:45,768 --> 01:00:52,898
+protect contracts where necessary. Finally, protect your tests from accidental mapping changes by pinning the
+
+703
+01:00:52,898 --> 01:00:59,504
+mapper you use (Jackson versus Gson) via your project dependencies and by writing explicit assertions
+
+704
+01:00:59,504 --> 01:01:07,615
+on stable fields. When tests require exact, stable representations, combine TypeRef-based deserialization with schema checks
+
+705
+01:01:07,615 --> 01:01:13,763
+or field-level assertions to minimize false positives. Next, we will look at using JSON Schema
+
+706
+01:01:13,763 --> 01:01:21,089
+validations and combining schema checks with typed deserialization so your tests have both structural guarantees
+
+707
+01:01:21,089 --> 01:01:24,032
+and convenient typed access to response data.
+
+708
+01:01:24,032 --> 01:01:30,103
+This lesson matters because a JSON schema gives you a compact, machine-checkable contract for the
+
+709
+01:01:30,103 --> 01:01:34,985
+shape of API data — and that contract helps catch class of bugs that free-form
+
+710
+01:01:34,985 --> 01:01:40,243
+assertions often miss. If a client expects an integer id, a non-empty title, or that
+
+711
+01:01:40,243 --> 01:01:46,439
+no extra fields slip into a response, validating against a schema automates those structural checks
+
+712
+01:01:46,439 --> 01:01:52,072
+so you can focus tests on business behavior instead of repetitive field-by-field plumbing.
+
+713
+01:01:52,072 --> 01:01:56,704
+Start with the mental model. Think of a JSON schema as a traffic light for
+
+714
+01:01:56,704 --> 01:02:02,963
+structure: it declares which fields are required, what types those fields must have, and constraints
+
+715
+01:02:02,963 --> 01:02:07,219
+like minimums, maximums, and whether unknown properties are allowed.
+
+716
+01:02:07,219 --> 01:02:12,039
+It does not, however, prove that the semantics of your data are correct — for
+
+717
+01:02:12,039 --> 01:02:16,921
+example, a schema can check that year is an integer between 1450 and 2100, but
+
+718
+01:02:16,921 --> 01:02:22,116
+it cannot know whether the book titled in that record should belong to a particular
+
+719
+01:02:22,116 --> 01:02:27,123
+author in your business logic. That’s why the schema is a structural gate, not a
+
+720
+01:02:27,123 --> 01:02:32,756
+full correctness oracle. In our verified project the schema lives on the test classpath at
+
+721
+01:02:32,756 --> 01:02:40,079
+src/test/resources/schemas/book-schema.json. Read it once and you’ll see the key declarations: the root is an object,
+
+722
+01:02:40,079 --> 01:02:45,775
+a required list enforces that id, title, author, year, genre and available must be present,
+
+723
+01:02:45,775 --> 01:02:50,657
+and additionalProperties is set to false so any extra fields will be rejected.
+
+724
+01:02:50,657 --> 01:02:55,163
+Each property has its own rules: id is an integer with a minimum of one,
+
+725
+01:02:55,163 --> 01:03:00,170
+title and author are non-empty strings, year is an integer with a lower bound of
+
+726
+01:03:00,170 --> 01:03:04,552
+1450 and an upper bound of 2100, genre is a string, and available is a
+
+727
+01:03:04,552 --> 01:03:10,685
+boolean. That layout exactly shows what schema validation checks for — presence, type, bounds, and
+
+728
+01:03:10,685 --> 01:03:16,506
+disallowed extra fields. Practically, you keep this schema on the classpath so your tests can
+
+729
+01:03:16,506 --> 01:03:22,390
+reference it without fragile file-system paths; the project compiles with Java 17 and the test
+
+730
+01:03:22,390 --> 01:03:27,209
+suite is verified to run. In a test you’ll typically trigger a call, then ask
+
+731
+01:03:27,209 --> 01:03:32,279
+the test harness to validate the response body against the classpath schema file.
+
+732
+01:03:32,279 --> 01:03:37,849
+When you describe the code out loud, say something like: “validate that the response body
+
+733
+01:03:37,849 --> 01:03:43,921
+conforms to the book schema stored on the test classpath.” That phrasing emphasizes intent rather
+
+734
+01:03:43,921 --> 01:03:49,929
+than reading a long method call letter-by-letter. A common mistake is to trust schema validation
+
+735
+01:03:49,929 --> 01:03:55,938
+as an automatic replacement for business assertions. People will validate a schema and then stop
+
+736
+01:03:55,938 --> 01:04:01,258
+— but schema validation won’t confirm that a returned copy of “Clean Code” belongs to
+
+737
+01:04:01,258 --> 01:04:06,516
+the expected author or that available is true for inventory that should be in stock.
+
+738
+01:04:06,516 --> 01:04:12,587
+Avoid this mistake by combining schema checks with explicit assertions for the business rules you
+
+739
+01:04:12,587 --> 01:04:18,408
+care about. For example, after schema validation assert the title equals a specific string or
+
+740
+01:04:18,408 --> 01:04:22,914
+that year falls within the expected publication window for the scenario.
+
+741
+01:04:22,914 --> 01:04:28,547
+Also be aware of limits: schema validation is not a substitute for payload content checks,
+
+742
+01:04:28,547 --> 01:04:34,368
+security checks, or performance budgets. It’s also not sufficient on its own when APIs return
+
+743
+01:04:34,368 --> 01:04:39,188
+polymorphic or loosely typed payloads that require custom logic to interpret.
+
+744
+01:04:39,188 --> 01:04:44,258
+When you’re done validating the raw shape, the natural next skill is to test file
+
+745
+01:04:44,258 --> 01:04:50,266
+uploads and downloads — we’ll move from checking structure to sending and receiving byte streams
+
+746
+01:04:50,266 --> 01:04:57,026
+and metadata, which is where multipart payloads and streaming responses become important for real-world test
+
+747
+01:04:57,026 --> 01:04:57,464
+suites.
+
+748
+01:04:57,464 --> 01:05:03,225
+This lesson matters because real APIs often exchange files and binary blobs, not just JSON,
+
+749
+01:05:03,225 --> 01:05:09,556
+and getting multipart uploads and large downloads right in tests keeps your automation realistic and
+
+750
+01:05:09,556 --> 01:05:14,304
+reliable. If your tests can't attach a CSV or stream a large file back from
+
+751
+01:05:14,304 --> 01:05:21,205
+the service, you’ll miss a category of integration problems that surface only when bytes, content-disposition
+
+752
+01:05:21,205 --> 01:05:24,687
+headers, or timing matter. Start with the mental model.
+
+753
+01:05:24,687 --> 01:05:29,245
+Treat a multipart request as a form that can carry a mix of parts: named
+
+754
+01:05:29,245 --> 01:05:33,107
+form fields for metadata and separate parts for file content.
+
+755
+01:05:33,107 --> 01:05:37,918
+On the server you will see each part with its own headers, content type, and
+
+756
+01:05:37,918 --> 01:05:44,819
+sometimes a content-disposition that includes a filename. Downloads are the reverse: the response might carry
+
+757
+01:05:44,819 --> 01:05:50,707
+a content-disposition header, MIME type, metadata in headers, and a byte stream that could be
+
+758
+01:05:50,707 --> 01:05:56,911
+small or arbitrarily large. Your test strategy must validate status codes and metadata, verify the
+
+759
+01:05:56,911 --> 01:06:03,495
+payload where reasonable, compute checksums or lengths for byte integrity, and stream large responses to
+
+760
+01:06:03,495 --> 01:06:10,206
+avoid blowing up your test JVM memory. The verified project includes a MultipartXmlAndTimingTest where you
+
+761
+01:06:10,206 --> 01:06:15,207
+can see a concise example. In the upload test the code builds a multipart form:
+
+762
+01:06:15,207 --> 01:06:20,715
+one part named file with filename books.csv and content created from a small byte array
+
+763
+01:06:20,715 --> 01:06:26,286
+of UTF-8 CSV text, and another regular form field called purpose with value course-demo.
+
+764
+01:06:26,286 --> 01:06:31,414
+The test posts to /api/upload, asserts a 201 status, and then checks a JSON field
+
+765
+01:06:31,414 --> 01:06:37,619
+receivedBytes is greater than forty. That pattern shows three important points: you can upload raw
+
+766
+01:06:37,619 --> 01:06:43,886
+bytes, include additional form fields, and then assert both the response status and a metadata-like
+
+767
+01:06:43,886 --> 01:06:49,584
+field returned by the server. When describing the code, read intent: say “send a multipart
+
+768
+01:06:49,584 --> 01:06:54,712
+form with a named file part containing CSV bytes and a purpose field, then expect
+
+769
+01:06:54,712 --> 01:07:00,790
+created status and a receivedBytes count above forty.” You don’t need to read every parenthesis;
+
+770
+01:07:00,790 --> 01:07:06,234
+explain what the test does and why. The same file also demonstrates XML validation and
+
+771
+01:07:06,234 --> 01:07:12,059
+a timed request, which reminds us that timing checks belong to acceptance criteria, not load
+
+772
+01:07:12,059 --> 01:07:17,503
+testing — you should not treat a single response-time assertion as a performance test.
+
+773
+01:07:17,503 --> 01:07:22,758
+A common mistake is loading a large binary response entirely into memory in a test.
+
+774
+01:07:22,758 --> 01:07:25,987
+That leads to OutOfMemory errors and flaky CI runs.
+
+775
+01:07:25,987 --> 01:07:31,748
+Avoid it by streaming: use the response as an input stream and process bytes incrementally,
+
+776
+01:07:31,748 --> 01:07:37,382
+compute checksums or save to a temporary file, and then validate size or checksum without
+
+777
+01:07:37,382 --> 01:07:43,523
+holding everything in a string. Also keep test fixtures small and deterministic; the example uses
+
+778
+01:07:43,523 --> 01:07:48,461
+a tiny CSV payload constructed in the test so it’s predictable and repeatable.
+
+779
+01:07:48,461 --> 01:07:55,488
+Remember limitations: multipart tests verify that uploads and downloads work during integration tests, but they
+
+780
+01:07:55,488 --> 01:07:59,793
+are not a replacement for dedicated performance or security testing.
+
+781
+01:07:59,793 --> 01:08:05,301
+A functional test that sends a file doesn’t assess concurrency under load, and it won’t
+
+782
+01:08:05,301 --> 01:08:08,720
+substitute for deep malware scans or security fuzzing.
+
+783
+01:08:08,720 --> 01:08:14,861
+After you’ve practiced uploading small fixtures, the next skill is to integrate these uploads and
+
+784
+01:08:14,861 --> 01:08:21,635
+streamed downloads into your test framework’s fixtures and reporting — for example, verifying checksums and
+
+785
+01:08:21,635 --> 01:08:27,776
+saving artifacts when failures occur so you can reproduce and debug file handling issues quickly.
+
+786
+01:08:27,776 --> 01:08:32,947
+This lesson matters because authentication is the gateway to any protected API.
+
+787
+01:08:32,947 --> 01:08:38,839
+If you only test the happy path, you will miss misconfigurations that leave endpoints open
+
+788
+01:08:38,839 --> 01:08:45,188
+or locked down incorrectly. In automated API testing we must mentally model authentication as two
+
+789
+01:08:45,188 --> 01:08:51,472
+separate concerns: first, how credentials or tokens are presented to the server; second, how the
+
+790
+01:08:51,472 --> 01:08:55,662
+server responds when credentials are missing, wrong, or expired.
+
+791
+01:08:55,662 --> 01:09:01,095
+That mental model guides both the syntax you use in REST Assured and the assertions
+
+792
+01:09:01,095 --> 01:09:06,397
+you write in tests. Before we change any code, imagine the interaction as a short
+
+793
+01:09:06,397 --> 01:09:13,466
+conversation: the client presents an identity token or credentials, the server either accepts it immediately
+
+794
+01:09:13,466 --> 01:09:18,965
+or issues a challenge, and then the protected resource is returned or a useful error
+
+795
+01:09:18,965 --> 01:09:24,005
+is returned. For Basic authentication that conversation has two common flows.
+
+796
+01:09:24,005 --> 01:09:29,373
+In a challenged flow the server first responds with a 401 challenge and the client
+
+797
+01:09:29,373 --> 01:09:35,788
+resends credentials; in a preemptive flow the client sends credentials with the initial request to
+
+798
+01:09:35,788 --> 01:09:41,548
+avoid the extra round trip. The test in the course project shows the preemptive pattern:
+
+799
+01:09:41,548 --> 01:09:48,880
+start with the request specification, attach auth preemptive basic with username student and password course123,
+
+800
+01:09:48,880 --> 01:09:53,855
+call get on slash auth slash basic, then assert status code 200 and that the
+
+801
+01:09:53,855 --> 01:10:00,597
+body contains message Basic authentication accepted. Saying this in plain language: the test arranges a
+
+802
+01:10:00,597 --> 01:10:07,012
+JSON request, it acts by sending Basic credentials immediately, and it asserts the server accepted
+
+803
+01:10:07,012 --> 01:10:12,642
+them. When you read the code, focus on intent not punctuation — given spec jsonRequest
+
+804
+01:10:12,642 --> 01:10:18,729
+auth preemptive basic with student course123 when get slash auth slash basic then status code
+
+805
+01:10:18,729 --> 01:10:23,181
+two hundred and body message equal to Basic authentication accepted.
+
+806
+01:10:23,181 --> 01:10:29,137
+A common mistake is assuming preemptive basic will behave the same against every server; if
+
+807
+01:10:29,137 --> 01:10:35,160
+the server expects a challenge your request may be rejected or logs will show authentication
+
+808
+01:10:35,160 --> 01:10:42,164
+warnings. Avoid that by checking server documentation and, in your tests, validating both the authenticated
+
+809
+01:10:42,164 --> 01:10:48,906
+success path and the unauthenticated path. The project includes a test illustrating security failure: a
+
+810
+01:10:48,906 --> 01:10:55,321
+request without credentials to the bearer endpoint returns four oh one and a code UNAUTHENTICATED.
+
+811
+01:10:55,321 --> 01:11:00,623
+That pattern is important — always assert the failure mode as well as the success
+
+812
+01:11:00,623 --> 01:11:05,533
+mode. Also be careful to never hard-code production credentials into tests.
+
+813
+01:11:05,533 --> 01:11:11,424
+The example uses a non-production user student and a course password; in real projects put
+
+814
+01:11:11,424 --> 01:11:17,250
+secrets in environment variables, CI secrets stores, or a vault and inject them into your
+
+815
+01:11:17,250 --> 01:11:23,403
+test spec. Digest and form authentication are variations on the same mental model: digest adds
+
+816
+01:11:23,403 --> 01:11:31,062
+a server-provided challenge and response hashing step to avoid sending plaintext passwords, while form authentication
+
+817
+01:11:31,062 --> 01:11:36,626
+moves credentials into an HTML form or JSON body rather than an Authorization header.
+
+818
+01:11:36,626 --> 01:11:42,386
+REST Assured gives you hooks for these flows, but remember: using Basic, Digest, or form
+
+819
+01:11:42,386 --> 01:11:48,605
+is not a substitute for broader security testing; these features exercise access control but do
+
+820
+01:11:48,605 --> 01:11:52,860
+not test rate limiting, token expiry, or other security concerns.
+
+821
+01:11:52,860 --> 01:11:57,965
+In the next lesson you'll take the same approach to bearer tokens and OAuth 2:
+
+822
+01:11:57,965 --> 01:12:04,184
+separate token acquisition from resource access, and validate both positive and negative cases.
+
+823
+01:12:04,184 --> 01:12:10,856
+This lesson matters because bearer tokens are the most common way APIs authenticate clients today,
+
+824
+01:12:10,856 --> 01:12:15,893
+and a brittle or incomplete test for tokens will give you a false sense of
+
+825
+01:12:15,893 --> 01:12:22,020
+security. The useful mental model here is to think of token management and resource access
+
+826
+01:12:22,020 --> 01:12:28,624
+as two separate responsibilities. Token management is how you obtain, refresh, and store a token.
+
+827
+01:12:28,624 --> 01:12:34,138
+Resource access is how you present a token to a protected endpoint and assert the
+
+828
+01:12:34,138 --> 01:12:39,992
+result. REST Assured provides a concise helper for the second part: auth oauth2 with a
+
+829
+01:12:39,992 --> 01:12:44,417
+token string will add an Authorization header bearing that token.
+
+830
+01:12:44,417 --> 01:12:51,157
+The test in our project demonstrates the resource access portion: start with spec jsonRequest, call
+
+831
+01:12:51,157 --> 01:12:57,897
+auth oauth2 with token course-token-2026, when get slash auth slash bearer, then assert status code
+
+832
+01:12:57,897 --> 01:13:00,960
+200 and body scope equal to books colon read.
+
+833
+01:13:00,960 --> 01:13:06,883
+Read that as: arrange the request, attach a bearer token, call the endpoint, and assert
+
+834
+01:13:06,883 --> 01:13:10,286
+the response indicates the token scope is correct.
+
+835
+01:13:10,286 --> 01:13:14,848
+Separating token acquisition makes tests simpler and more reliable.
+
+836
+01:13:14,848 --> 01:13:20,566
+Your test should not mix the mechanic of talking to an authorization server with the
+
+837
+01:13:20,566 --> 01:13:26,557
+simple assertion that a protected resource accepts a valid token; keep a helper to fetch
+
+838
+01:13:26,557 --> 01:13:31,458
+or stub tokens and use that helper to inject tokens into resource tests.
+
+839
+01:13:31,458 --> 01:13:37,449
+Also test negative cases: the project shows a test where no credentials produce a useful
+
+840
+01:13:37,449 --> 01:13:42,895
+security failure — a 401 and code UNAUTHENTICATED — and you should add tests for
+
+841
+01:13:42,895 --> 01:13:48,886
+expired tokens, tokens lacking required scopes, and tokens issued to the wrong audience.
+
+842
+01:13:48,886 --> 01:13:54,060
+One common mistake is embedding a live token string in a test and letting it
+
+843
+01:13:54,060 --> 01:13:58,281
+expire; when that happens your tests will fail intermittently.
+
+844
+01:13:58,281 --> 01:14:04,612
+Avoid this by obtaining tokens dynamically in a setup step or by using short-lived, renewable
+
+845
+01:14:04,612 --> 01:14:10,739
+tokens injected from a secure CI secret. Another mistake is assuming that sending a bearer
+
+846
+01:14:10,739 --> 01:14:14,006
+token equals a full OAuth 2.0 test; it does not.
+
+847
+01:14:14,006 --> 01:14:19,180
+A single call with auth oauth2 checks that the server accepts a token in the
+
+848
+01:14:19,180 --> 01:14:26,192
+Authorization header, but it does not validate the token issuer, the refresh flow, revocation behavior,
+
+849
+01:14:26,192 --> 01:14:34,021
+or interaction with scopes and audiences. Those require separate end-to-end tests against your authorization server
+
+850
+01:14:34,021 --> 01:14:40,488
+or a dedicated suite that exercises the token endpoint, refresh token flow, and negative cases.
+
+851
+01:14:40,488 --> 01:14:47,228
+In our verified project you can see both a bearerTokenAuthentication test and a missing credentials
+
+852
+01:14:47,228 --> 01:14:51,516
+test; run them to observe the happy path and the rejected path.
+
+853
+01:14:51,516 --> 01:14:57,099
+Keep in mind the project compiles at Java 17 and that REST Assured 6.0.0, released
+
+854
+01:14:57,099 --> 01:15:02,749
+in December 2025, requires Java 17 or newer if you upgrade; the exercises here were
+
+855
+01:15:02,749 --> 01:15:08,604
+verified on the Java 17 build and the Maven suite contains twenty-eight passing tests.
+
+856
+01:15:08,604 --> 01:15:14,867
+Next, you'll learn how to structure helpers to obtain tokens and how to assert token-related
+
+857
+01:15:14,867 --> 01:15:19,496
+negative scenarios so your resource tests remain focused and stable.
+
+858
+01:15:19,496 --> 01:15:25,579
+This lesson matters because careless TLS and secret handling are where many otherwise solid API
+
+859
+01:15:25,579 --> 01:15:29,293
+tests leak sensitive information or give false confidence.
+
+860
+01:15:29,293 --> 01:15:34,735
+If your tests accept any certificate or log secrets by default, you can mask problems
+
+861
+01:15:34,735 --> 01:15:40,882
+in the integration pipeline and expose credentials. We’ll build a mental model for safe testing:
+
+862
+01:15:40,882 --> 01:15:48,054
+validation is about trust boundaries, certificates are about identity, proxies are about visibility, and secrets
+
+863
+01:15:48,054 --> 01:15:54,073
+require careful lifecycle management. Start with the mental model before any flags or methods.
+
+864
+01:15:54,073 --> 01:15:58,747
+Think of an API endpoint the same way you think of a remote coworker: you
+
+865
+01:15:58,747 --> 01:16:04,958
+verify identity, you decide what information to share, and you control who sees the conversation.
+
+866
+01:16:04,958 --> 01:16:10,593
+TLS validation is the identity check. A client certificate is an identity badge you show
+
+867
+01:16:10,593 --> 01:16:15,267
+to the server. A proxy sits between you and the server and can inspect or
+
+868
+01:16:15,267 --> 01:16:21,030
+modify traffic. Secrets are the credentials and tokens you must treat like physical keys —
+
+869
+01:16:21,030 --> 01:16:26,473
+don’t leave them on a bench. In practical terms, only use relaxed HTTPS validation in
+
+870
+01:16:26,473 --> 01:16:33,388
+controlled local or ephemeral test environments where you know the certificate is intentionally self-signed.
+
+871
+01:16:33,388 --> 01:16:39,855
+Relaxed validation removes the client’s check that the server’s certificate chains to a trusted root.
+
+872
+01:16:39,855 --> 01:16:46,387
+That’s useful for local development but dangerous in CI or production-like environments because it can
+
+873
+01:16:46,387 --> 01:16:53,494
+mask misconfigured certificates or man-in-the-middle issues. When you do use relaxed validation, gate it behind
+
+874
+01:16:53,494 --> 01:16:58,296
+an environment variable or test profile so it cannot run by accident in CI.
+
+875
+01:16:58,296 --> 01:17:04,315
+Client certificates and mutual TLS (mTLS) flip the direction of trust: the server verifies the
+
+876
+01:17:04,315 --> 01:17:08,221
+client’s identity as well as the client verifying the server.
+
+877
+01:17:08,221 --> 01:17:13,920
+Use mTLS when your service requires strong client identity and the test needs to exercise
+
+878
+01:17:13,920 --> 01:17:20,195
+that flow. Treat certificates like secrets — load them from secure stores or protected environment
+
+879
+01:17:20,195 --> 01:17:26,726
+variables, not committed files. The mental model is simple: server verifies a certificate presented by
+
+880
+01:17:26,726 --> 01:17:33,706
+the client, and in tests you programmatically load and present that certificate when exercising authenticated
+
+881
+01:17:33,706 --> 01:17:41,454
+endpoints. Proxies are practical tools for inspecting traffic, replaying requests, or routing through corporate networks.
+
+882
+01:17:41,454 --> 01:17:49,009
+Configure them intentionally: tests should allow proxy configuration via environment variables or system properties so
+
+883
+01:17:49,009 --> 01:17:55,540
+an operator can redirect traffic for debugging. Avoid baking an organization’s proxy address into test
+
+884
+01:17:55,540 --> 01:17:59,510
+code; it belongs to environment configuration, not test logic.
+
+885
+01:17:59,510 --> 01:18:06,490
+Secret safety matters across logging and configuration. The verified project shows request logging is enabled
+
+886
+01:18:06,490 --> 01:18:10,908
+when validation fails. That’s helpful, but logging can expose tokens.
+
+887
+01:18:10,908 --> 01:18:15,774
+The common mistake is assuming debug or failure logs are safe to emit in all
+
+888
+01:18:15,774 --> 01:18:21,985
+environments. To avoid it, blacklist sensitive header names and request fields in your logging or
+
+889
+01:18:21,985 --> 01:18:28,837
+use structured loggers that support redaction. Also prefer secret stores or environment variables scoped to
+
+890
+01:18:28,837 --> 01:18:32,359
+the test runner over checking keys into source control.
+
+891
+01:18:32,359 --> 01:18:38,249
+One common mistake is enabling relaxed TLS globally in test setup and forgetting to restrict
+
+892
+01:18:38,249 --> 01:18:43,820
+it; the fix is to scope relaxed validation to explicit, clearly named test profiles and
+
+893
+01:18:43,820 --> 01:18:50,159
+assert that CI runs without that profile. Another mistake is over-relying on client certificates to
+
+894
+01:18:50,159 --> 01:18:55,538
+prove all security: mTLS gives identity assurance but it is not a full security test
+
+895
+01:18:55,538 --> 01:19:01,173
+— it won’t test for authorization logic or application-layer vulnerabilities on its own.
+
+896
+01:19:01,173 --> 01:19:06,679
+When a technique is not sufficient on its own: relaxed validation is only a short-term
+
+897
+01:19:06,679 --> 01:19:11,738
+convenience, and client certificates alone do not validate authorization rules.
+
+898
+01:19:11,738 --> 01:19:17,757
+Proxies are excellent for observation but are not a substitute for proper security scanning or
+
+899
+01:19:17,757 --> 01:19:23,712
+penetration testing. In the project you’ll see where to make these choices: we’ll inspect the
+
+900
+01:19:23,712 --> 01:19:29,411
+test base setup, observe how logging is toggled, and then move on to designing repeatable
+
+901
+01:19:29,411 --> 01:19:34,277
+request and response specifications that safely encapsulate these decisions.
+
+902
+01:19:34,277 --> 01:19:40,616
+Next, we’ll learn how to centralize sensible defaults without hiding what each test really asserts.
+
+903
+01:19:40,616 --> 01:19:48,505
+This lesson matters because well-designed request and response specifications give tests a clear, consistent baseline
+
+904
+01:19:48,505 --> 01:19:54,978
+while keeping each test’s intent readable. If you repeat headers, timeouts, and content types in
+
+905
+01:19:54,978 --> 01:20:01,721
+every test, maintenance explodes. If you hide everything behind a giant base class, individual tests
+
+906
+01:20:01,721 --> 01:20:07,452
+become hard to reason about. We’re going to build a mental model for composing small,
+
+907
+01:20:07,452 --> 01:20:12,846
+stable defaults and show how the verified BaseApiTest demonstrates that balance.
+
+908
+01:20:12,846 --> 01:20:18,780
+First the mental model: think of specifications as building blocks, not a magic blanket.
+
+909
+01:20:18,780 --> 01:20:26,129
+A Request Specification captures stable transport-level defaults — base URI, port, base path, common headers,
+
+910
+01:20:26,129 --> 01:20:30,377
+and content types — the things that rarely change across tests.
+
+911
+01:20:30,377 --> 01:20:38,064
+A Response Specification captures common success contracts — expected status codes, content types, and performance
+
+912
+01:20:38,064 --> 01:20:42,649
+expectations — which are useful for asserting the common happy path.
+
+913
+01:20:42,649 --> 01:20:48,178
+Compose these blocks together in tests so each test only adds the unique bits that
+
+914
+01:20:48,178 --> 01:20:53,369
+express its intent. Look at the verified BaseApiTest for a practical example.
+
+915
+01:20:53,369 --> 01:20:59,573
+Before all tests it starts a local test server and sets RestAssured.baseURI to 127.0.0.1 and
+
+916
+01:20:59,573 --> 01:21:07,664
+port to the server’s port. It calls enableLoggingOfRequestAndResponseIfValidationFails so logs are available on failure.
+
+917
+01:21:07,664 --> 01:21:14,069
+The jsonRequest RequestSpecification is built with a base path of slash api, content type JSON,
+
+918
+01:21:14,069 --> 01:21:19,126
+accept JSON, a test-suite header, and a request-level log detail of method.
+
+919
+01:21:19,126 --> 01:21:23,577
+That last part means the default logs are minimal until a failure.
+
+920
+01:21:23,577 --> 01:21:30,589
+The successResponse ResponseSpecification expects a 200 status, a JSON content type, and a response time
+
+921
+01:21:30,589 --> 01:21:35,848
+less than two thousand milliseconds. From this you see two important patterns.
+
+922
+01:21:35,848 --> 01:21:43,333
+First, centralize stable defaults: base URI, port, content types, and a non-sensitive identifying header belong
+
+923
+01:21:43,333 --> 01:21:47,446
+in a shared RequestSpecification so you don’t duplicate them.
+
+924
+01:21:47,446 --> 01:21:53,042
+Second, do not hide important test intent: the builder logs only the HTTP method by
+
+925
+01:21:53,042 --> 01:21:59,245
+default, which keeps tests readable and lets individual tests add more logging or headers if
+
+926
+01:21:59,245 --> 01:22:05,516
+they need to assert specific behaviors. A common mistake is putting every possible header and
+
+927
+01:22:05,516 --> 01:22:11,315
+assertion into a single global base class so tests become fragile when a single change
+
+928
+01:22:11,315 --> 01:22:18,192
+ripples everywhere. Avoid that by creating small, composable specs: a core jsonRequest for general API
+
+929
+01:22:18,192 --> 01:22:25,205
+calls, plus additional specs you can compose for elevated roles, different services, or special response
+
+930
+01:22:25,205 --> 01:22:31,880
+expectations. For example, compose a “adminRequest” on top of jsonRequest that adds admin tokens or
+
+931
+01:22:31,880 --> 01:22:36,128
+a different base path rather than editing jsonRequest directly.
+
+932
+01:22:36,128 --> 01:22:40,376
+Remember that reusing expected success contracts requires care.
+
+933
+01:22:40,376 --> 01:22:47,253
+successResponse’s 200 expectation is perfect for happy-path tests, but you should not reuse it blindly
+
+934
+01:22:47,253 --> 01:22:52,108
+where you expect 201 created, 204 no content, or particular error cases.
+
+935
+01:22:52,108 --> 01:22:58,041
+The spec is a convenience, not a substitute for explicit assertions about the case under
+
+936
+01:22:58,041 --> 01:23:00,941
+test. Also avoid a single giant base class.
+
+937
+01:23:00,941 --> 01:23:06,537
+The verified BaseApiTest is abstract and keeps a clear scope: start and stop of the
+
+938
+01:23:06,537 --> 01:23:10,583
+server, default specs, and test data reset before each test.
+
+939
+01:23:10,583 --> 01:23:17,191
+That’s the right level. If you need role-specific setup, prefer separate helper classes or builder
+
+940
+01:23:17,191 --> 01:23:20,764
+methods instead of putting every helper in this base.
+
+941
+01:23:20,764 --> 01:23:27,170
+When a technique is not sufficient on its own: reusable specs don’t replace explicit assertions
+
+942
+01:23:27,170 --> 01:23:33,238
+for contract details that differ per endpoint, and they don’t remove the need for negative
+
+943
+01:23:33,238 --> 01:23:38,835
+tests or authorization checks. They simply reduce boilerplate for common behaviors.
+
+944
+01:23:38,835 --> 01:23:44,296
+Next, we’ll open the BaseApiTest, run the suite to see those specs in action, and
+
+945
+01:23:44,296 --> 01:23:49,286
+then build a small composable spec for a different role so you can see how
+
+946
+01:23:49,286 --> 01:23:51,848
+to apply these patterns in real tests.
+
+947
+01:23:51,848 --> 01:23:56,767
+This lesson matters because when tests hit many APIs in a CI run, seeing which
+
+948
+01:23:56,767 --> 01:24:02,885
+request triggered which failure is the difference between ten minutes of debugging and ten hours.
+
+949
+01:24:02,885 --> 01:24:09,570
+A lightweight filter gives every request a stable traceable marker, measures elapsed time, and centralizes
+
+950
+01:24:09,570 --> 01:24:15,940
+minimal diagnostics so you can quickly locate slow endpoints or flaky status codes without scattering
+
+951
+01:24:15,940 --> 01:24:21,426
+prints across individual tests. Before we look at syntax, form the mental model: a REST
+
+952
+01:24:21,426 --> 01:24:26,409
+Assured filter lives on the request path between your test and the HTTP client.
+
+953
+01:24:26,409 --> 01:24:32,400
+It receives a mutable request specification and can decide to inspect, augment, or log details,
+
+954
+01:24:32,400 --> 01:24:38,139
+then it calls context.next to hand the request onward, and finally it inspects the returned
+
+955
+01:24:38,139 --> 01:24:45,014
+response. The safest, most maintainable filters follow a simple contract: add non-invasive metadata, time the
+
+956
+01:24:45,014 --> 01:24:51,825
+call, and report diagnostics. They should avoid changing business inputs or assumptions that assertions rely
+
+957
+01:24:51,825 --> 01:24:56,996
+on. Think of a filter as a monitoring wristband: it observes and annotates, but it
+
+958
+01:24:56,996 --> 01:25:02,862
+should not alter the patient’s diagnosis. Now to the verified implementation you will find at
+
+959
+01:25:02,862 --> 01:25:13,078
+src/test/java/com/course/api/support/CorrelationIdFilter.java. The class implements Filter and overrides filter, which accepts three parameters: the request spec,
+
+960
+01:25:13,078 --> 01:25:18,881
+the response spec, and a FilterContext. The code adds a header named X-Correlation-Id with a
+
+961
+01:25:18,881 --> 01:25:24,683
+value built from the literal course- plus a randomly generated UUID; that gives each request
+
+962
+01:25:24,683 --> 01:25:32,314
+a unique, recognizable id. It captures System.nanoTime() before delegating with context.next, which actually performs the
+
+963
+01:25:32,314 --> 01:25:38,494
+request and returns a Response. After the call it computes elapsed milliseconds by subtracting the
+
+964
+01:25:38,494 --> 01:25:43,666
+start time and dividing by one million, then prints a human readable line with the
+
+965
+01:25:43,666 --> 01:25:48,144
+request method, the URI, the response status code and the elapsed time.
+
+966
+01:25:48,144 --> 01:25:54,766
+Finally it returns the Response unchanged. When describing code, read intent rather than punctuation: the
+
+967
+01:25:54,766 --> 01:26:00,063
+header line intends to stamp a unique ID onto the outgoing request, the timing lines
+
+968
+01:26:00,063 --> 01:26:06,244
+are there to surface latency in milliseconds, and the printf is a simple, console-first diagnostic
+
+969
+01:26:06,244 --> 01:26:11,794
+that works in CI logs. Notice also that the filter returns the actual response unchanged
+
+970
+01:26:11,794 --> 01:26:17,155
+so tests receive the honest server reply. A common mistake is using filters to change
+
+971
+01:26:17,155 --> 01:26:23,777
+request semantics — for example, altering request bodies, removing headers your tests assert, or changing
+
+972
+01:26:23,777 --> 01:26:28,696
+status-handling behavior. That breaks the mental contract and hides real bugs.
+
+973
+01:26:28,696 --> 01:26:35,570
+To avoid this, restrict filters to non-functional additions like correlation IDs and diagnostics, and isolate
+
+974
+01:26:35,570 --> 01:26:43,517
+any authentication or mocking behavior behind explicit test fixtures or different filter implementations invoked deliberately.
+
+975
+01:26:43,517 --> 01:26:49,319
+Another caution: filters are a useful tracing and reporting tool but not sufficient on their
+
+976
+01:26:49,319 --> 01:26:55,436
+own for full distributed tracing or security. If you need end-to-end traces across services, pair
+
+977
+01:26:55,436 --> 01:27:00,545
+correlation IDs with server-side logging or an APM that records that same header.
+
+978
+01:27:00,545 --> 01:27:06,221
+Likewise, a filter’s printed log is not a substitute for proper security testing or secret
+
+979
+01:27:06,221 --> 01:27:11,960
+management. In the next lesson we will move from runtime telemetry to configuration: how to
+
+980
+01:27:11,960 --> 01:27:17,636
+keep base URLs and credentials out of code, fail fast on missing configuration, and manage
+
+981
+01:27:17,636 --> 01:27:23,312
+multiple environments safely so those correlation IDs and logs point at the right systems.
+
+982
+01:27:23,312 --> 01:27:29,822
+This lesson matters because every automated test suite runs in multiple environments: a developer laptop,
+
+983
+01:27:29,822 --> 01:27:36,145
+CI agents, feature environments and sometimes staging. If configuration is embedded in code or flipped
+
+984
+01:27:36,145 --> 01:27:41,725
+inconsistently, your tests will succeed in one place and fail in another, and you’ll spend
+
+985
+01:27:41,725 --> 01:27:45,135
+time chasing environment drift rather than actual bugs.
+
+986
+01:27:45,135 --> 01:27:50,652
+Start with the mental model: configuration is the external, mutable input to your tests —
+
+987
+01:27:50,652 --> 01:27:55,984
+base URLs, credentials, feature flags, timeouts — and the test code is the fixed logic
+
+988
+01:27:55,984 --> 01:28:01,998
+that consumes those inputs. Treat configuration as data that should be supplied from the outside,
+
+989
+01:28:01,998 --> 01:28:07,329
+validated at startup, and injected into tests. The benefits are clear: you can run the
+
+990
+01:28:07,329 --> 01:28:14,707
+exact same tests against multiple targets, secrets are separated from source control, and environment-specific behavior
+
+991
+01:28:14,707 --> 01:28:20,721
+is visible at a glance. Practically, read base URLs and credentials from environment variables as
+
+992
+01:28:20,721 --> 01:28:25,742
+a first and portable choice. In Java you can use System.getenv to fetch values or
+
+993
+01:28:25,742 --> 01:28:30,268
+wrap it in a small Config class that centralizes defaults and validation.
+
+994
+01:28:30,268 --> 01:28:35,724
+The course’s verified project compiles and runs at Java 17; note that REST Assured 6.0.0
+
+995
+01:28:35,724 --> 01:28:40,622
+released in December 2025 requires Java 17 or newer while the 5.5.7 line is the
+
+996
+01:28:40,622 --> 01:28:46,325
+maintained Java 8 compatible option. Choose the REST Assured line that matches your runtime.
+
+997
+01:28:46,325 --> 01:28:51,967
+Fail fast: when a required configuration item is missing, throw a clear, early error rather
+
+998
+01:28:51,967 --> 01:28:56,121
+than letting tests proceed and fail with obscure connection errors.
+
+999
+01:28:56,121 --> 01:29:02,630
+A single explicit check that throws IllegalStateException with a helpful message will save debugging time
+
+1000
+01:29:02,630 --> 01:29:05,544
+and point engineers to the exact missing piece.
+
+1001
+01:29:05,544 --> 01:29:11,806
+Keep environment differences out of assertions as much as possible: assert the same business outcomes
+
+1002
+01:29:11,806 --> 01:29:18,749
+and only parameterize endpoints, credentials or timeouts. If you must assert environment specific behavior, make
+
+1003
+01:29:18,749 --> 01:29:24,019
+it explicit and limited to a small number of tests so the suite’s expectations remain
+
+1004
+01:29:24,019 --> 01:29:28,669
+stable across targets. Use Maven profiles or configuration files sparingly.
+
+1005
+01:29:28,669 --> 01:29:35,612
+Profiles are useful for build-specific behavior but overusing them creates many little conditional branches that
+
+1006
+01:29:35,612 --> 01:29:41,936
+are hard to reason about. Environment variables and CI pipeline configuration are more declarative and
+
+1007
+01:29:41,936 --> 01:29:46,958
+easier to audit. When secrets are involved, prefer your CI or a secret manager to
+
+1008
+01:29:46,958 --> 01:29:53,901
+storing credentials in settings files. A common mistake is baking secrets or environment-specific endpoints into
+
+1009
+01:29:53,901 --> 01:29:57,869
+committed files. That risks exposure and makes rotation painful.
+
+1010
+01:29:57,869 --> 01:30:04,565
+Avoid committing credentials, and avoid creative workarounds like having many small profiles to hide missing
+
+1011
+01:30:04,565 --> 01:30:10,268
+secrets. Instead, fail fast when a required environment variable is not set and document the
+
+1012
+01:30:10,268 --> 01:30:16,282
+minimal runtime variables needed to execute tests. Remember, reading env vars and failing fast is
+
+1013
+01:30:16,282 --> 01:30:21,738
+not sufficient on its own: it doesn’t solve secure secret storage across teams, nor does
+
+1014
+01:30:21,738 --> 01:30:26,573
+it provide runtime feature discovery for dynamically provisioned environments.
+
+1015
+01:30:26,573 --> 01:30:32,649
+For those needs combine environment variables with a secret manager and with discovery services or
+
+1016
+01:30:32,649 --> 01:30:39,407
+CI-provided environment metadata. Next we’ll take this configuration foundation and see how it interacts with
+
+1017
+01:30:39,407 --> 01:30:45,296
+the runtime diagnostic tools you already learned about — the filters that stamp correlation IDs
+
+1018
+01:30:45,296 --> 01:30:50,318
+and capture timing — so your tests point to the correct environment and your logs
+
+1019
+01:30:50,318 --> 01:30:51,248
+are actionable.
+
+1020
+01:30:51,248 --> 01:30:52,917
+This lesson matters because repeatability is the foundation of trustworthy API tests: if your test
+
+1021
+01:30:52,917 --> 01:30:54,365
+suite produces different results depending on the order it runs or the prior state of
+
+1022
+01:30:54,365 --> 01:30:55,506
+the system, you can't rely on it for safe refactoring or CI gating.
+
+1023
+01:30:55,506 --> 01:30:56,936
+Think about tests as small independent experiments that must be able to run alone or
+
+1024
+01:30:56,936 --> 01:30:58,265
+in parallel, and imagine each experiment starting from a known, minimal state.
+
+1025
+01:30:58,265 --> 01:30:59,593
+That's the mental model I want you to carry: control the data, chain only when
+
+1026
+01:30:59,593 --> 01:31:00,683
+it represents a single business workflow, and isolate otherwise.
+
+1027
+01:31:00,683 --> 01:31:01,620
+Before we get into code, picture three common patterns.
+
+1028
+01:31:01,620 --> 01:31:02,982
+First, a test that needs fresh data should create it at the beginning and delete
+
+1029
+01:31:02,982 --> 01:31:04,038
+it at the end, or use a server-side reset to a baseline state.
+
+1030
+01:31:04,038 --> 01:31:05,434
+Second, when a scenario is a single business workflow — for example create a book,
+
+1031
+01:31:05,434 --> 01:31:06,746
+fetch it, update it, delete it — chain those requests inside the same test so
+
+1032
+01:31:06,746 --> 01:31:08,364
+the workflow is meaningful and atomic. Third, unrelated tests must never implicitly rely on the
+
+1033
+01:31:08,364 --> 01:31:09,982
+fact that some other test created a resource earlier; that creates order dependency and brittle
+
+1034
+01:31:09,982 --> 01:31:11,651
+suites. In the verified project the TestApiServer class gives us explicit hooks to implement these
+
+1035
+01:31:11,651 --> 01:31:13,354
+ideas. The server's start method calls resetData. ResetData clears the in-memory books map and loads
+
+1036
+01:31:13,354 --> 01:31:14,188
+three known books and resets the next id counter.
+
+1037
+01:31:14,188 --> 01:31:15,346
+That gives a repeatable baseline when the server is freshly started.
+
+1038
+01:31:15,346 --> 01:31:16,675
+When you POST to create a new book, the server sets a Location response header
+
+1039
+01:31:16,675 --> 01:31:17,918
+pointing to the new resource path, and it also assigns an id from nextId.
+
+1040
+01:31:17,918 --> 01:31:19,365
+Use that Location header to drive the rest of a chained workflow rather than assuming
+
+1041
+01:31:19,365 --> 01:31:20,592
+a numeric id. When you GET a single book the server sets an ETag header,
+
+1042
+01:31:20,592 --> 01:31:21,596
+and the book resource supports GET, PUT, PATCH, and DELETE.
+
+1043
+01:31:21,596 --> 01:31:23,334
+PATCH applies partial updates to the existing object, which is perfect for testing small modifications
+
+1044
+01:31:23,334 --> 01:31:24,798
+without rebuilding the entire body. A common mistake I see is hardcoding ids in tests,
+
+1045
+01:31:24,798 --> 01:31:26,024
+for example always querying book id one or assuming the next id is four.
+
+1046
+01:31:26,024 --> 01:31:27,285
+That makes tests fragile when data is reset or when tests run in parallel.
+
+1047
+01:31:27,285 --> 01:31:28,851
+Avoid that by creating the resource inside the test, reading the Location header returned on
+
+1048
+01:31:28,851 --> 01:31:30,180
+POST, parsing out the id if you need it, then continuing the flow against that
+
+1049
+01:31:30,180 --> 01:31:31,627
+resource. Another frequent error is making unrelated tests depend on execution order.
+
+1050
+01:31:31,627 --> 01:31:32,768
+If you rely on the suite running A then B then C, a single parallel
+
+1051
+01:31:32,768 --> 01:31:34,233
+execution or a single failed earlier test will hide problems or create false failures.
+
+1052
+01:31:34,233 --> 01:31:35,647
+Use resetData where available, create your own data, and clean up if you must share
+
+1053
+01:31:35,647 --> 01:31:36,839
+an environment. Also be explicit about the limits of these techniques.
+
+1054
+01:31:36,839 --> 01:31:38,525
+Resetting data and creating unique test records improves repeatability but is not sufficient on its
+
+1055
+01:31:38,525 --> 01:31:39,989
+own for large shared environments where other teams or manual users also change state.
+
+1056
+01:31:39,989 --> 01:31:41,829
+In those cases you need dedicated test instances, strong tenancy controls, or feature-flagged test accounts.
+
+1057
+01:31:41,829 --> 01:31:43,549
+Cleanup strategies and unique naming help, but they won't replace isolation at the environment level.
+
+1058
+01:31:43,549 --> 01:31:45,081
+Practically, design each test so that a single test can exercise a whole business workflow
+
+1059
+01:31:45,081 --> 01:31:45,967
+by chaining requests using Location or returned ids.
+
+1060
+01:31:45,967 --> 01:31:47,670
+For isolated checks that don't require prior creation, operate against the known baseline the server
+
+1061
+01:31:47,670 --> 01:31:48,692
+provides. That keeps your test suite fast and deterministic.
+
+1062
+01:31:48,692 --> 01:31:50,242
+Next we'll use this foundation to verify the API's error surface — missing fields, boundary
+
+1063
+01:31:50,242 --> 01:31:51,706
+values and incorrect methods — so we can assert that the service fails in predictable,
+
+1064
+01:31:51,706 --> 01:31:52,064
+contract-driven ways.
+
+1065
+01:31:52,064 --> 01:31:57,586
+This lesson matters because a robust API test suite doesn't just confirm happy paths, it
+
+1066
+01:31:57,586 --> 01:32:03,673
+verifies how the system fails. Knowing that your service responds with stable status codes, error
+
+1067
+01:32:03,673 --> 01:32:10,137
+codes and predictable messages for invalid input or unsupported actions is crucial to building reliable
+
+1068
+01:32:10,137 --> 01:32:15,408
+clients and clear automation. Your mental model here is to treat the API contract as
+
+1069
+01:32:15,408 --> 01:32:20,805
+three parts: HTTP status, a machine-readable error code, and a human-oriented message.
+
+1070
+01:32:20,805 --> 01:32:26,076
+Assert the status and code for stability, and the message for clarity where helpful.
+
+1071
+01:32:26,076 --> 01:32:32,226
+Start with the reasoning. Missing fields and invalid types are programmer errors the server should
+
+1072
+01:32:32,226 --> 01:32:37,623
+reject loudly with a 400 class response. Boundary values — for example an outlier year
+
+1073
+01:32:37,623 --> 01:32:42,957
+or an excessively long string — are where business rules live and should be precisely
+
+1074
+01:32:42,957 --> 01:32:48,416
+specified. Unsupported HTTP methods must be rejected with a 405 and the Allow header to
+
+1075
+01:32:48,416 --> 01:32:57,076
+help client developers. And finally, authentication and authorization are separate concerns: authentication proves identity, authorization
+
+1076
+01:32:57,076 --> 01:33:01,532
+checks permissions. Test them in isolation so failures are unambiguous.
+
+1077
+01:33:01,532 --> 01:33:07,117
+In the verified NegativeAndBoundaryTest file you'll see explicit examples of these ideas.
+
+1078
+01:33:07,117 --> 01:33:12,137
+The first test posts an incomplete body with only a title and expects status 400
+
+1079
+01:33:12,137 --> 01:33:17,408
+and a body field code equal to VALIDATION_ERROR, and it also checks that the message
+
+1080
+01:33:17,408 --> 01:33:23,872
+contains the word required. That follow-through shows the right priority: assert the stable status code
+
+1081
+01:33:23,872 --> 01:33:28,641
+and the explicit machine code, then use a message substring for readability.
+
+1082
+01:33:28,641 --> 01:33:33,536
+The second test demonstrates a boundary check by posting a book with a year of
+
+1083
+01:33:33,536 --> 01:33:40,062
+1200 and expects a validation error. That illustrates boundary testing: choose values just outside, just
+
+1084
+01:33:40,062 --> 01:33:44,518
+inside, and at the edge of rules. The third test sends a POST against a
+
+1085
+01:33:44,518 --> 01:33:49,664
+resource url for a specific book id, where the server only allows GET, PUT, PATCH,
+
+1086
+01:33:49,664 --> 01:33:54,998
+and DELETE. The test asserts a 405, verifies the Allow header equals GET, PUT, PATCH,
+
+1087
+01:33:54,998 --> 01:33:58,763
+DELETE, and checks the error code equals METHOD_NOT_ALLOWED.
+
+1088
+01:33:58,763 --> 01:34:04,536
+This is contract testing: verify the protocol and the machine codes rather than relying only
+
+1089
+01:34:04,536 --> 01:34:11,690
+on free-form messages. A common mistake is relying exclusively on human-readable messages when asserting failures.
+
+1090
+01:34:11,690 --> 01:34:17,275
+Messages can change for clarity or localization, whereas a code field is intended to stay
+
+1091
+01:34:17,275 --> 01:34:22,797
+stable. Avoid this by making the code field and the HTTP status your primary assertions,
+
+1092
+01:34:22,797 --> 01:34:26,939
+and use message substring checks only as a secondary sanity check.
+
+1093
+01:34:26,939 --> 01:34:33,214
+Another mistake is conflating authentication and authorization tests; you should test that a user is
+
+1094
+01:34:33,214 --> 01:34:39,113
+authenticated independently from tests that verify they lack permissions to perform an action.
+
+1095
+01:34:39,113 --> 01:34:43,129
+Also be clear about what negative testing alone cannot give you.
+
+1096
+01:34:43,129 --> 01:34:49,593
+These tests won't discover performance issues, concurrency races, or some complex business logic bugs —
+
+1097
+01:34:49,593 --> 01:34:56,998
+they confirm contract and boundary behavior. Combine negative tests with thorough positive tests, exploratory testing,
+
+1098
+01:34:56,998 --> 01:35:03,587
+and higher-level integration checks for broader confidence. In practice, build a small matrix of negative
+
+1099
+01:35:03,587 --> 01:35:10,866
+cases for each endpoint: missing fields, invalid types, boundary values, unsupported methods, and unknown resources,
+
+1100
+01:35:10,866 --> 01:35:17,518
+and assert status plus code. Keep authentication checks separate from authorization checks to keep failure
+
+1101
+01:35:17,518 --> 01:35:24,735
+causes clear. Next we'll apply these contract-testing principles to build resilient assertions and reusable request
+
+1102
+01:35:24,735 --> 01:35:29,504
+specifications so writing more negative tests becomes simple and consistent.
+
+1103
+01:35:29,504 --> 01:35:35,401
+This lesson matters because real APIs behave differently for many inputs, and running the same
+
+1104
+01:35:35,401 --> 01:35:39,855
+test body with multiple examples saves time while keeping intent clear.
+
+1105
+01:35:39,855 --> 01:35:45,188
+If you write the same request and assertion repeatedly, you invite maintenance costs.
+
+1106
+01:35:45,188 --> 01:35:51,336
+The right data-driven approach gives you concise code, descriptive test names, and a clear mapping
+
+1107
+01:35:51,336 --> 01:35:55,978
+from data to behavior. Before we look at the lines of code, build a mental
+
+1108
+01:35:55,978 --> 01:36:00,495
+model: a parameterized test separates the test logic from the test data.
+
+1109
+01:36:00,495 --> 01:36:05,200
+Think of the test body as a function that verifies a single behavior — make
+
+1110
+01:36:05,200 --> 01:36:09,528
+the inputs and expected outputs explicit and enumerated alongside it.
+
+1111
+01:36:09,528 --> 01:36:13,920
+That way each row of data is a named example of the business rule, not
+
+1112
+01:36:13,920 --> 01:36:19,566
+an opaque key in a spreadsheet. The verified project contains a simple, practical example.
+
+1113
+01:36:19,566 --> 01:36:24,773
+The class extends BaseApiTest, which gives a configured JSON request specification.
+
+1114
+01:36:24,773 --> 01:36:29,478
+The first parameterized test uses JUnit's ParameterizedTest with CsvSource.
+
+1115
+01:36:29,478 --> 01:36:34,434
+CsvSource supplies rows with two columns: an identifier and the expected title.
+
+1116
+01:36:34,434 --> 01:36:38,574
+The method signature accepts an int id and a String expectedTitle.
+
+1117
+01:36:38,574 --> 01:36:44,660
+Conceptually, the framework invokes the same request and asserts that the title field matches the
+
+1118
+01:36:44,660 --> 01:36:49,741
+expected value for each row. When you read the CsvSource you can see the business
+
+1119
+01:36:49,741 --> 01:36:54,823
+examples inline — book id one should be "Clean Code", id two should be "Effective
+
+1120
+01:36:54,823 --> 01:37:01,159
+Java", and so on. Pronounce symbols naturally: CsvSource lists comma separated pairs; the test method
+
+1121
+01:37:01,159 --> 01:37:04,546
+maps those columns into method parameters by position.
+
+1122
+01:37:04,546 --> 01:37:10,694
+The second example uses ValueSource to exercise a single integer parameter across multiple values.
+
+1123
+01:37:10,694 --> 01:37:16,654
+Here the intent is different: these are negative or unknown identifiers that should trigger the
+
+1124
+01:37:16,654 --> 01:37:21,798
+same error contract. The test body asserts status code 404 and that the error code
+
+1125
+01:37:21,798 --> 01:37:28,448
+equals BOOK_NOT_FOUND. ValueSource is ideal when you need to assert identical behavior for multiple scalar
+
+1126
+01:37:28,448 --> 01:37:32,024
+inputs. When do you choose MethodSource or external data?
+
+1127
+01:37:32,024 --> 01:37:38,737
+Use MethodSource when your examples require programmatic construction, complex objects, or when you want to
+
+1128
+01:37:38,737 --> 01:37:43,944
+reuse data generators across test methods. Move to external files — CSV, JSON, or a
+
+1129
+01:37:43,944 --> 01:37:48,962
+test data service — when the dataset is large, maintained by a business user, or
+
+1130
+01:37:48,962 --> 01:37:51,409
+too verbose to keep in the test source.
+
+1131
+01:37:51,409 --> 01:37:56,051
+But be careful: external data should not hide distinct business scenarios.
+
+1132
+01:37:56,051 --> 01:38:01,446
+Do not pack unrelated rules into one unreadable table; if a row represents a different
+
+1133
+01:38:01,446 --> 01:38:05,461
+contract, it belongs in a separate test with a descriptive name.
+
+1134
+01:38:05,461 --> 01:38:10,292
+If you use TestNG instead of JUnit, the equivalent feature is a DataProvider.
+
+1135
+01:38:10,292 --> 01:38:15,436
+It serves the same role: separate data from logic and feed multiple cases into one
+
+1136
+01:38:15,436 --> 01:38:21,584
+test method. The mental model and best practices are identical: keep rows readable, name examples,
+
+1137
+01:38:21,584 --> 01:38:26,038
+and ensure each parameterized test covers a single behavioral contract.
+
+1138
+01:38:26,038 --> 01:38:31,684
+One common mistake is cramming many different behaviors into a single data table to reduce
+
+1139
+01:38:31,684 --> 01:38:37,519
+the number of test methods. Avoid that by grouping only the truly identical expectations into
+
+1140
+01:38:37,519 --> 01:38:42,914
+one parameterized test; extract other scenarios into their own tests with clear names.
+
+1141
+01:38:42,914 --> 01:38:49,752
+Another pitfall is relying on positional parameters without documenting the column order — prefer descriptive
+
+1142
+01:38:49,752 --> 01:38:53,453
+variable names and, when helpful, comments beside CSV rows.
+
+1143
+01:38:53,453 --> 01:38:59,288
+Parameterized tests are not a substitute for full end‑to‑end scenarios or for tests that need
+
+1144
+01:38:59,288 --> 01:39:05,185
+complex setup per case; they are intended to make example coverage efficient and maintainable.
+
+1145
+01:39:05,185 --> 01:39:11,772
+In the next lesson we'll take performance and reliability concerns into account: enabling parallel tests,
+
+1146
+01:39:11,772 --> 01:39:18,296
+managing retries, and controlling flakiness so that your data-driven suites stay fast and deterministic.
+
+1147
+01:39:18,296 --> 01:39:23,790
+This lesson matters because test suites need to run fast and reliably in CI; parallelism
+
+1148
+01:39:23,790 --> 01:39:27,473
+reduces wall time, and retries can mask transient failures.
+
+1149
+01:39:27,473 --> 01:39:30,845
+But both tools are dangerous unless used deliberately.
+
+1150
+01:39:30,845 --> 01:39:36,401
+Build a mental model first: tests are code that run concurrently when you enable parallel
+
+1151
+01:39:36,401 --> 01:39:43,581
+execution. Static configuration and mutable shared state are globally visible and therefore shared between threads.
+
+1152
+01:39:43,581 --> 01:39:48,700
+Treat a static field as a single object accessible from every running test thread.
+
+1153
+01:39:48,700 --> 01:39:54,131
+If that object is mutable and not synchronized, two tests can interfere with each other
+
+1154
+01:39:54,131 --> 01:40:00,125
+and you will see nondeterministic failures. Look at the project's Maven settings in the verified
+
+1155
+01:40:00,125 --> 01:40:05,369
+pom.xml. The build sets the compiler release to Java 17 and binds REST Assured 6.0.0
+
+1156
+01:40:05,369 --> 01:40:10,988
+in the properties. It also configures the Surefire plugin and sets the system property for
+
+1157
+01:40:10,988 --> 01:40:14,422
+JUnit Jupiter's parallel execution to false by default.
+
+1158
+01:40:14,422 --> 01:40:20,914
+That configuration is a deliberate safety: parallel execution is disabled until you explicitly choose to
+
+1159
+01:40:20,914 --> 01:40:23,724
+enable it and design tests for thread safety.
+
+1160
+01:40:23,724 --> 01:40:31,340
+REST Assured itself exposes static configuration points, such as RestAssured.baseURI and shared request specifications; if
+
+1161
+01:40:31,340 --> 01:40:37,209
+you configure those static objects and then mutate them at runtime, you create a thread-safety
+
+1162
+01:40:37,209 --> 01:40:43,140
+risk. Before you enable parallel execution, isolate test data and make configuration immutable.
+
+1163
+01:40:43,140 --> 01:40:47,947
+Use immutable request specifications or create fresh specifications per test.
+
+1164
+01:40:47,947 --> 01:40:53,379
+Where shared state is unavoidable, prefer thread-local wrappers or immutable snapshots.
+
+1165
+01:40:53,379 --> 01:40:59,372
+For example, do not mutate a shared RequestSpecification mid-run; instead, build from a base and
+
+1166
+01:40:59,372 --> 01:41:02,993
+apply per-test overrides so each test gets its own object.
+
+1167
+01:41:02,993 --> 01:41:09,361
+Retries belong to a different mental model: they are a remediation for transient infrastructure errors
+
+1168
+01:41:09,361 --> 01:41:14,480
+like a brief DNS blip, a database connection spike, or a flaky test that interacts
+
+1169
+01:41:14,480 --> 01:41:20,911
+with an external third-party service. Configure retries only for known transient failure modes and with
+
+1170
+01:41:20,911 --> 01:41:24,906
+conservative limits so you do not hide real application defects.
+
+1171
+01:41:24,906 --> 01:41:29,526
+A retry that silently passes a consistently failing assertion masks a bug.
+
+1172
+01:41:29,526 --> 01:41:35,707
+Track flaky tests via metadata, dashboards, or annotations so you can prioritize fixing them rather
+
+1173
+01:41:35,707 --> 01:41:41,700
+than permanently masking them with retries. A common mistake is turning on parallel execution in
+
+1174
+01:41:41,700 --> 01:41:47,881
+CI without ensuring test data isolation. The result is sporadic failures that look like environment
+
+1175
+01:41:47,881 --> 01:41:51,440
+flakiness but are actually race conditions in your tests.
+
+1176
+01:41:51,440 --> 01:41:57,371
+Avoid this by running subsets of tests in parallel locally first, ensuring all shared resources
+
+1177
+01:41:57,371 --> 01:42:03,239
+are stably isolated, and using the project's existing default of parallel disabled as a safety
+
+1178
+01:42:03,239 --> 01:42:08,671
+gate. Also be explicit about what these techniques are not sufficient for: they are not
+
+1179
+01:42:08,671 --> 01:42:14,227
+a replacement for deterministic test design, nor do retries replace root-cause debugging.
+
+1180
+01:42:14,227 --> 01:42:20,470
+Parallelism does not automatically make tests faster if the bottleneck is a shared external service;
+
+1181
+01:42:20,470 --> 01:42:24,903
+in that case you may need service virtualization or local test doubles.
+
+1182
+01:42:24,903 --> 01:42:31,271
+In the next lesson we'll practically apply these guidelines: you'll enable controlled parallel runs in
+
+1183
+01:42:31,271 --> 01:42:37,576
+the Maven suite, diagnose any thread-safety issues that appear, and apply targeted retries only where
+
+1184
+01:42:37,576 --> 01:42:40,136
+infrastructure instability is documented.
+
+1185
+01:42:40,136 --> 01:42:45,522
+This lesson matters because in any real-world project the first set of passing API tests
+
+1186
+01:42:45,522 --> 01:42:50,051
+becomes unmaintainable fast unless you organize responsibilities up front.
+
+1187
+01:42:50,051 --> 01:42:55,009
+You want your tests to read like business scenarios, not like HTTP call logs, and
+
+1188
+01:42:55,009 --> 01:43:00,089
+you want a single change to the authentication or transport layer to cascade in one
+
+1189
+01:43:00,089 --> 01:43:04,924
+place instead of across dozens of tests. The mental model you need is a layered
+
+1190
+01:43:04,924 --> 01:43:09,943
+one: imagine a stack where the bottom layer is the transport client that knows how
+
+1191
+01:43:09,943 --> 01:43:15,145
+to send and receive HTTP. Above it are domain models that represent your API objects,
+
+1192
+01:43:15,145 --> 01:43:21,817
+then test data builders, assertion helpers that encode business expectations, and finally scenario tests that
+
+1193
+01:43:21,817 --> 01:43:24,938
+stitch these pieces together at the business level.
+
+1194
+01:43:24,938 --> 01:43:30,018
+Each layer has a single responsibility and talks only to the layer below it; prefer
+
+1195
+01:43:30,018 --> 01:43:35,037
+composition so tests assemble helpers rather than inherit long chains of behavior.
+
+1196
+01:43:35,037 --> 01:43:40,056
+In this project you’ll see that separation in the test sources under src test java
+
+1197
+01:43:40,056 --> 01:43:45,319
+com course api. The model package contains a Book class that represents the API domain
+
+1198
+01:43:45,319 --> 01:43:51,317
+object; that keeps serialization and validation concerns close to the data shape, not scattered in
+
+1199
+01:43:51,317 --> 01:43:58,846
+test logic. The support package holds BaseApiTest, which centralizes environment and authentication configuration and boots
+
+1200
+01:43:58,846 --> 01:44:06,129
+a lightweight TestApiServer used by tests. A CorrelationIdFilter shows how request-level cross-cutting concerns live in
+
+1201
+01:44:06,129 --> 01:44:11,270
+a transport filter and are applied by the client layer, not inside scenario methods.
+
+1202
+01:44:11,270 --> 01:44:19,533
+Tests in the tests package like 03_CrudWorkflowTest and 04_AssertionsAndExtractionTest show how business-level scenarios become concise
+
+1203
+01:44:19,533 --> 01:44:24,980
+when they call into these well-named helpers. When I describe code, read intent more than
+
+1204
+01:44:24,980 --> 01:44:31,713
+punctuation: BaseApiTest is the place where environment variables or authentication tokens are read and turned
+
+1205
+01:44:31,713 --> 01:44:38,323
+into a configured client. CorrelationIdFilter is a reusable filter that attaches or verifies correlation IDs
+
+1206
+01:44:38,323 --> 01:44:42,913
+for tracing; it keeps that cross-cutting concern out of the scenario tests.
+
+1207
+01:44:42,913 --> 01:44:48,605
+Book is a small domain POJO used for serialization and deserialization, so test methods build
+
+1208
+01:44:48,605 --> 01:44:52,094
+or assert Book objects rather than assert raw JSON paths.
+
+1209
+01:44:52,094 --> 01:44:57,725
+This style improves readability and makes tests resilient to changes in HTTP header names or
+
+1210
+01:44:57,725 --> 01:45:03,845
+auth details. One common mistake is putting HTTP request building and response parsing directly into
+
+1211
+01:45:03,845 --> 01:45:10,333
+each test, which makes change propagation expensive. Avoid that by introducing small transport clients and
+
+1212
+01:45:10,333 --> 01:45:16,087
+helper methods in support classes; keep those helpers focused and compose them in the scenario
+
+1213
+01:45:16,087 --> 01:45:22,819
+tests instead of relying on inheritance hierarchies. Speaking of inheritance, another frequent pitfall is deep
+
+1214
+01:45:22,819 --> 01:45:26,797
+test class inheritance that hides where behaviour is coming from.
+
+1215
+01:45:26,797 --> 01:45:33,040
+Prefer composition: have tests hold references to a client and assertion helpers rather than extending
+
+1216
+01:45:33,040 --> 01:45:37,814
+a chain of base classes. This layering approach is very helpful, but it is not
+
+1217
+01:45:37,814 --> 01:45:40,630
+sufficient on its own to guarantee good tests.
+
+1218
+01:45:40,630 --> 01:45:46,505
+Clear layering does not replace thorough assertions, test data management, or running tests in a
+
+1219
+01:45:46,505 --> 01:45:51,830
+repeatable environment. You still need stable test data and a CI pipeline that runs the
+
+1220
+01:45:51,830 --> 01:45:58,196
+suite consistently, and you still need to handle secrets appropriately outside of a simple configuration
+
+1221
+01:45:58,196 --> 01:46:02,725
+file. When you can read a test like a business sentence and you can change
+
+1222
+01:46:02,725 --> 01:46:07,376
+authentication in one file, you’re ready to make that automation repeatable.
+
+1223
+01:46:07,376 --> 01:46:12,395
+Next we’ll take the framework you just structured and learn how to run it reliably
+
+1224
+01:46:12,395 --> 01:46:17,720
+in Maven and GitHub Actions, and how to capture reports so failures remain diagnosable.
+
+1225
+01:46:17,720 --> 01:46:25,496
+This lesson matters because repeatability and clear failure diagnostics separate one-person hacks from a production-ready
+
+1226
+01:46:25,496 --> 01:46:30,123
+test suite. You must be able to run the same command locally as your CI,
+
+1227
+01:46:30,123 --> 01:46:33,722
+and when things fail you must have artifacts to inspect.
+
+1228
+01:46:33,722 --> 01:46:39,634
+The mental model here is straightforward: treat your test suite as a reproducible build step
+
+1229
+01:46:39,634 --> 01:46:45,997
+driven by Maven, capture the standard Surefire artifacts that record test results, and configure CI
+
+1230
+01:46:45,997 --> 01:46:50,045
+to run the same command across the JDKs your platform supports.
+
+1231
+01:46:50,045 --> 01:46:54,415
+Those artifacts are what humans open when something flakes or fails.
+
+1232
+01:46:54,415 --> 01:47:01,484
+In this repository the GitHub Actions workflow file .github workflows api-tests.yml encodes that mental model.
+
+1233
+01:47:01,484 --> 01:47:06,497
+The job matrix runs on Java 17 and Java 21 so we validate compatibility across
+
+1234
+01:47:06,497 --> 01:47:12,474
+two current runtimes. The workflow uses actions setup java at version 4, choosing the Temurin
+
+1235
+01:47:12,474 --> 01:47:19,286
+distribution and enabling Maven caching. The deterministic Maven command is explicitly mvn with batch mode
+
+1236
+01:47:19,286 --> 01:47:22,435
+and no transfer progress, followed by clean test.
+
+1237
+01:47:22,435 --> 01:47:28,090
+Running clean test in batch mode gives consistent output and avoids interactive prompts.
+
+1238
+01:47:28,090 --> 01:47:34,067
+After the suite runs, the workflow uploads the target surefire reports folder as an artifact;
+
+1239
+01:47:34,067 --> 01:47:39,529
+crucially, the upload step uses if always so the reports are uploaded even when tests
+
+1240
+01:47:39,529 --> 01:47:46,020
+fail. That small conditional change makes debugging possible instead of leaving you without evidence.
+
+1241
+01:47:46,020 --> 01:47:52,318
+Understand what Surefire produces: each test produces an XML report and often a plain-text summary
+
+1242
+01:47:52,318 --> 01:47:58,487
+in the same target surefire reports directory. The XML report is machine-friendly and shows test
+
+1243
+01:47:58,487 --> 01:48:03,821
+names, durations, and failure stack traces; the text report is quick for a human to
+
+1244
+01:48:03,821 --> 01:48:09,734
+skim. When you inspect the artifact in GitHub Actions, you’ll typically look for the failing
+
+1245
+01:48:09,734 --> 01:48:14,039
+test’s XML to read the stack trace and the exact assertion message.
+
+1246
+01:48:14,039 --> 01:48:20,080
+Running the same mvn clean test command locally will recreate the same target surefire reports
+
+1247
+01:48:20,080 --> 01:48:23,229
+so you can reproduce the failure on your machine.
+
+1248
+01:48:23,229 --> 01:48:29,463
+One common mistake is assuming artifacts will be preserved only on success; beginners often place
+
+1249
+01:48:29,463 --> 01:48:34,925
+the upload step without the always condition and then wonder why there are no reports
+
+1250
+01:48:34,925 --> 01:48:40,195
+when the suite fails. Avoid that by using the workflow snippet that sets if always
+
+1251
+01:48:40,195 --> 01:48:44,758
+on the upload step so artifacts are uploaded regardless of job outcome.
+
+1252
+01:48:44,758 --> 01:48:51,184
+Another mistake is testing on only a single Java version, which hides runtime incompatibilities; the
+
+1253
+01:48:51,184 --> 01:48:54,719
+matrix here runs 17 and 21 to catch those issues early.
+
+1254
+01:48:54,719 --> 01:48:58,318
+This CI setup is powerful but not sufficient on its own.
+
+1255
+01:48:58,318 --> 01:49:03,395
+Uploading surefire reports doesn't fix flaky tests, it only gives you evidence.
+
+1256
+01:49:03,395 --> 01:49:10,271
+You still need strategies for flaky test detection, retries where appropriate, and possibly test isolation.
+
+1257
+01:49:10,271 --> 01:49:16,119
+Also, artifact upload to GitHub Actions is convenient for short-term debugging but is not a
+
+1258
+01:49:16,119 --> 01:49:23,767
+long-term archival solution for historical trend analysis. Once your workflow produces deterministic artifacts and runs
+
+1259
+01:49:23,767 --> 01:49:29,615
+on the Java versions you care about, you can iterate on flakiness and retention strategies.
+
+1260
+01:49:29,615 --> 01:49:34,756
+Next we'll look at ways to surface those reports in dashboards and how to evolve
+
+1261
+01:49:34,756 --> 01:49:37,712
+test maintenance practices as the suite grows.
+
+1262
+01:49:37,712 --> 01:49:43,823
+This lesson matters because in real projects an upstream service will sometimes be slow, unavailable,
+
+1263
+01:49:43,823 --> 01:49:49,086
+or expensive to hit during tests, and you need a reproducible, low-cost way to exercise
+
+1264
+01:49:49,086 --> 01:49:53,079
+your API client behavior without depending on the real dependency.
+
+1265
+01:49:53,079 --> 01:49:58,948
+Before we jump into commands and libraries, build a mental model: think of service virtualisation
+
+1266
+01:49:58,948 --> 01:50:02,336
+as standing up a controlled double for a remote service.
+
+1267
+01:50:02,336 --> 01:50:06,934
+The double behaves like the real thing for the calls you care about, but you
+
+1268
+01:50:06,934 --> 01:50:12,440
+control responses, latencies, faults and state so your tests can be deterministic and fast.
+
+1269
+01:50:12,440 --> 01:50:17,462
+That mental model helps you pick the right tool: a lightweight local HTTP server is
+
+1270
+01:50:17,462 --> 01:50:23,633
+perfect for deterministic functional tests, WireMock is useful when you need rich request matching and
+
+1271
+01:50:23,633 --> 01:50:29,683
+scenario-driven state, and Docker Compose is the glue when you need real dependencies like databases
+
+1272
+01:50:29,683 --> 01:50:35,370
+or message brokers in a reproducible environment while keeping test code environment-agnostic.
+
+1273
+01:50:35,370 --> 01:50:40,452
+In this project the course provides a small HttpServer implemented in TestApiServer.
+
+1274
+01:50:40,452 --> 01:50:45,534
+Start with its intent rather than its syntax: the server creates an HTTP listener on
+
+1275
+01:50:45,534 --> 01:50:50,919
+the loopback address and chooses an available port, exposes a health endpoint and a suite
+
+1276
+01:50:50,919 --> 01:50:56,787
+of API routes to simulate real behavior. It returns deterministic JSON for listing books, creates
+
+1277
+01:50:56,787 --> 01:51:02,717
+and updates books, sets ETag headers for a book resource, supports basic and bearer authentication
+
+1278
+01:51:02,717 --> 01:51:08,222
+routes, manipulates cookies, and even exposes a slow endpoint you can use to test timeouts.
+
+1279
+01:51:08,222 --> 01:51:13,728
+Conceptually, you can treat this class as a reliable in-process stub you start before tests
+
+1280
+01:51:13,728 --> 01:51:18,871
+and stop afterward; the test code uses the server's port method to target requests to
+
+1281
+01:51:18,871 --> 01:51:24,618
+the double rather than hard-coded hosts. That dynamic port pattern avoids the common pitfall of
+
+1282
+01:51:24,618 --> 01:51:30,426
+environment-specific ports and makes the tests portable. When do you reach for WireMock instead?
+
+1283
+01:51:30,426 --> 01:51:36,174
+Keep the model clear: WireMock is a standalone HTTP mock server with powerful request matching,
+
+1284
+01:51:36,174 --> 01:51:43,676
+scenario state transitions, and fault injection. If your tests require sophisticated matching patterns, conditional behavior
+
+1285
+01:51:43,676 --> 01:51:50,392
+across multiple requests, or explicit simulation of transient faults like connection resets, WireMock gives you
+
+1286
+01:51:50,392 --> 01:51:55,474
+higher fidelity than a hand-rolled stub. But WireMock is not magic; if you only need
+
+1287
+01:51:55,474 --> 01:52:01,645
+deterministic control over a small set of endpoints, the lightweight TestApiServer is easier to reason
+
+1288
+01:52:01,645 --> 01:52:06,425
+about and faster to run. A very common mistake is hard-coding the stub host and
+
+1289
+01:52:06,425 --> 01:52:11,991
+port inside tests. That ties your tests to a specific environment and makes test parallelism
+
+1290
+01:52:11,991 --> 01:52:17,194
+brittle. Avoid it by using dynamic ports returned by your local server or by injecting
+
+1291
+01:52:17,194 --> 01:52:23,426
+configuration through environment variables or system properties. Also avoid using a single stub to try
+
+1292
+01:52:23,426 --> 01:52:29,052
+to replicate every production behavior — a local stub lets you validate functional flows, but
+
+1293
+01:52:29,052 --> 01:52:34,134
+it is not a substitute for running against real services or for performance testing.
+
+1294
+01:52:34,134 --> 01:52:38,430
+Docker Compose fits here when your tests depend on external components.
+
+1295
+01:52:38,430 --> 01:52:44,541
+The right mental model is: keep tests environment-agnostic by allowing dependencies to be started and
+
+1296
+01:52:44,541 --> 01:52:50,470
+stopped by Compose scripts, and have the tests read connection details from environment variables.
+
+1297
+01:52:50,470 --> 01:52:56,399
+Compose creates reproducible dependency topology without baking infrastructure details into tests.
+
+1298
+01:52:56,399 --> 01:53:02,994
+But remember, Dockerized dependencies are not a replacement for higher-level contract testing or load testing
+
+1299
+01:53:02,994 --> 01:53:08,197
+tools. Next, we will move from running doubles locally to thinking about how to ensure
+
+1300
+01:53:08,197 --> 01:53:14,852
+your API's contract is correct across teams: OpenAPI and consumer-driven contracts, and where automated checks
+
+1301
+01:53:14,852 --> 01:53:16,304
+belong in your pipeline.
+
+1302
+01:53:16,304 --> 01:53:23,147
+This lesson matters because a robust test strategy needs clear boundaries: different tools are better
+
+1303
+01:53:23,147 --> 01:53:31,005
+suited to functional checks, contract verification, load testing, and security assessment, and confusing those roles
+
+1304
+01:53:31,005 --> 01:53:35,409
+leads to blind spots. Start with a mental model: think in layers.
+
+1305
+01:53:35,409 --> 01:53:39,745
+At the bottom are unit tests that exercise small units of logic.
+
+1306
+01:53:39,745 --> 01:53:45,097
+Above that are component or integration tests that verify service interactions.
+
+1307
+01:53:45,097 --> 01:53:51,736
+On top sits contract verification, which asserts the shape and semantics of requests and responses
+
+1308
+01:53:51,736 --> 01:53:59,460
+shared between teams. Separately, you have performance testing that validates throughput and endurance under load,
+
+1309
+01:53:59,460 --> 01:54:03,863
+and dedicated security assessment that looks for vulnerabilities.
+
+1310
+01:54:03,863 --> 01:54:10,503
+REST Assured sits comfortably in the functional and integration layers and is great for validating
+
+1311
+01:54:10,503 --> 01:54:16,803
+API behavior and assertions against an OpenAPI specification, but it is not a replacement for
+
+1312
+01:54:16,803 --> 01:54:22,901
+specialist load or security tools. Look at the project's OpenAPI file to anchor this model
+
+1313
+01:54:22,901 --> 01:54:29,540
+in concrete artifacts. The OpenAPI document defines endpoints such as /api/books with get and post
+
+1314
+01:54:29,540 --> 01:54:36,586
+operations, and a parameterized /api/books/{id} with path parameter validation that requires id to be an
+
+1315
+01:54:36,586 --> 01:54:43,632
+integer with minimum one. The components section defines Book and BookInput schemas with required fields
+
+1316
+01:54:43,632 --> 01:54:49,661
+title, author, year and genre and specific constraints like a year between 1450 and 2100.
+
+1317
+01:54:49,661 --> 01:54:55,894
+The file also declares a bearerAuth security scheme and marks the bearer-protected endpoint.
+
+1318
+01:54:55,894 --> 01:55:01,314
+Treat the OpenAPI file as the single source of truth for the contract you expect
+
+1319
+01:55:01,314 --> 01:55:07,344
+the service to honor. Consumer-driven contracts are a practical way to ensure that when a
+
+1320
+01:55:07,344 --> 01:55:10,595
+consumer expects a shape, the provider meets it.
+
+1321
+01:55:10,595 --> 01:55:17,370
+The mental model here is that the consumer defines expectations explicitly and the provider verifies
+
+1322
+01:55:17,370 --> 01:55:22,790
+against those expectations, often through automated provider tests or CI checks.
+
+1323
+01:55:22,790 --> 01:55:28,820
+OpenAPI checks can be used to validate that responses conform to schema and that required
+
+1324
+01:55:28,820 --> 01:55:36,272
+parameters are present. REST Assured can assert that responses match OpenAPI-defined schemas and status codes,
+
+1325
+01:55:36,272 --> 01:55:42,031
+but keep in mind that schema validation and functional assertions are not the same as
+
+1326
+01:55:42,031 --> 01:55:49,212
+testing non-functional requirements. A common mistake is to treat passing API functional tests as evidence
+
+1327
+01:55:49,212 --> 01:55:54,225
+that performance and security are solved. It is not sufficient on its own.
+
+1328
+01:55:54,225 --> 01:56:00,052
+For load and endurance, you should use specialist tools such as k6, Gatling, or JMeter
+
+1329
+01:56:00,052 --> 01:56:08,249
+which are specifically designed to produce high connection counts, realistic traffic patterns, and reliable measurements.
+
+1330
+01:56:08,249 --> 01:56:14,753
+For security, use dedicated scanners and expert review; automated checks catch many issues but a
+
+1331
+01:56:14,753 --> 01:56:18,818
+full security assessment requires tools and human expertise.
+
+1332
+01:56:18,818 --> 01:56:25,525
+Also note practical platform facts: REST Assured 6.0.0, released in December 2025, requires Java 17
+
+1333
+01:56:25,525 --> 01:56:29,861
+or newer, while the 5.5.7 line remains for Java 8 compatibility.
+
+1334
+01:56:29,861 --> 01:56:34,807
+This course project compiles at Java 17, so if you plan to use the latest
+
+1335
+01:56:34,807 --> 01:56:39,617
+REST Assured features ensure your Java runtime matches the requirement.
+
+1336
+01:56:39,617 --> 01:56:45,172
+Next, we will take the OpenAPI contract we inspected and use it to drive automated
+
+1337
+01:56:45,172 --> 01:56:51,608
+checks in test code and to decide where to apply consumer-driven contracts and mock-based tests
+
+1338
+01:56:51,608 --> 01:56:52,760
+in your pipeline.
+
+1339
+01:56:52,760 --> 01:56:59,655
+This lesson matters because when you run controller-level tests you want feedback fast, deterministic results,
+
+1340
+01:56:59,655 --> 01:57:02,601
+and clarity about the boundary you are testing.
+
+1341
+01:57:02,601 --> 01:57:08,493
+Picking the wrong testing module or mixing sync and reactive styles creates brittle tests that
+
+1342
+01:57:08,493 --> 01:57:12,316
+either miss important behavior or fail for the wrong reasons.
+
+1343
+01:57:12,316 --> 01:57:17,644
+Before we talk syntax and Gradle or Maven coordinates, build a mental model: think in
+
+1344
+01:57:17,644 --> 01:57:20,715
+terms of the application boundary you care about.
+
+1345
+01:57:20,715 --> 01:57:25,792
+If you want to test a controller in isolation — the HTTP routes, request mapping,
+
+1346
+01:57:25,792 --> 01:57:32,123
+validation logic, status codes, and controller-level filters — you can often avoid starting a server.
+
+1347
+01:57:32,123 --> 01:57:35,633
+That gives you lower flakiness and much faster feedback.
+
+1348
+01:57:35,633 --> 01:57:42,402
+REST Assured provides modules that integrate with Spring testing tools to run controller-level tests without
+
+1349
+01:57:42,402 --> 01:57:49,485
+a live server. The two common integrations are the MockMvc integration for servlet-based, synchronous controllers
+
+1350
+01:57:49,485 --> 01:57:54,687
+and the WebTestClient integration for reactive, Netty or WebFlux based controllers.
+
+1351
+01:57:54,687 --> 01:57:58,950
+They are not interchangeable; they reflect different runtime models.
+
+1352
+01:57:58,950 --> 01:58:04,340
+Imagine your controller as a function that receives a request and produces a response.
+
+1353
+01:58:04,340 --> 01:58:11,485
+MockMvc simulates the servlet container request pipeline: it exercises Spring MVC mappings, controller advice, and
+
+1354
+01:58:11,485 --> 01:58:18,819
+filters that are wired into the DispatcherServlet. WebTestClient targets WebFlux endpoints and exercises the reactive
+
+1355
+01:58:18,819 --> 01:58:21,828
+pipeline where handlers can return Mono or Flux.
+
+1356
+01:58:21,828 --> 01:58:28,660
+If your codebase uses annotations and classes from spring-webmvc and standard servlets, MockMvc preserves the
+
+1357
+01:58:28,660 --> 01:58:34,740
+semantics you care about. If you are on a reactive stack using spring-webflux, WebTestClient will
+
+1358
+01:58:34,740 --> 01:58:40,569
+exercise reactive operators and backpressure semantics that MockMvc cannot emulate correctly.
+
+1359
+01:58:40,569 --> 01:58:45,959
+Kotlin extension functions are a practical addition if your project uses Kotlin tests.
+
+1360
+01:58:45,959 --> 01:58:50,974
+They let you write expressive, compact DSLs that wrap the underlying Java calls.
+
+1361
+01:58:50,974 --> 01:58:56,239
+Rather than calling a long fluent chain, a Kotlin extension can read like a sentence
+
+1362
+01:58:56,239 --> 01:59:02,256
+and improve readability while delegating to REST Assured and the underlying Spring test harness.
+
+1363
+01:59:02,256 --> 01:59:08,210
+The mental model here is: extensions are thin adapters for ergonomics, not extra testing logic.
+
+1364
+01:59:08,210 --> 01:59:13,350
+They make assertions and setup easier to read, but they don’t change what is being
+
+1365
+01:59:13,350 --> 01:59:19,430
+exercised. A common mistake is choosing MockMvc because it is familiar while your controllers are
+
+1366
+01:59:19,430 --> 01:59:27,453
+reactive. That typically produces misleading success where reactive operators, schedulers, or backpressure issues are invisible.
+
+1367
+01:59:27,453 --> 01:59:33,157
+Avoid it by matching the test harness to the runtime: if controllers return reactive types,
+
+1368
+01:59:33,157 --> 01:59:36,667
+run WebTestClient; if they are synchronous, run MockMvc.
+
+1369
+01:59:36,667 --> 01:59:42,120
+Also avoid starting a full embedded server just to get coverage at the controller level
+
+1370
+01:59:42,120 --> 01:59:48,513
+— that adds flakiness and slows local development without adding value for controller-only assertions.
+
+1371
+01:59:48,513 --> 01:59:55,095
+When controller-level testing is not sufficient: controller tests do not validate the true network stack,
+
+1372
+01:59:55,095 --> 02:00:02,679
+deployment-specific filters, or integrations with external services. They are not a substitute for end-to-end integration
+
+1373
+02:00:02,679 --> 02:00:08,069
+tests that run against a real server and real data or for contract verification across
+
+1374
+02:00:08,069 --> 02:00:14,463
+teams. In short, use controller-level tests for fast, focused checks and combine them with integration
+
+1375
+02:00:14,463 --> 02:00:20,542
+or contract tests where necessary. In practice, pick the REST Assured module corresponding to the
+
+1376
+02:00:20,542 --> 02:00:26,560
+application boundary, use Kotlin extensions for clearer test code if you use Kotlin, and reserve
+
+1377
+02:00:26,560 --> 02:00:32,452
+full-server tests for cross-cutting concerns. Next, we will look at how to generate test ideas
+
+1378
+02:00:32,452 --> 02:00:38,720
+programmatically from an API contract using AI, so you can feed well-scoped, risk-based test intents
+
+1379
+02:00:38,720 --> 02:00:40,976
+into the framework you just learned.
+
+1380
+02:00:40,976 --> 02:00:48,119
+This lesson matters because a well-bounded OpenAPI specification contains a lot of testable surface area,
+
+1381
+02:00:48,119 --> 02:00:54,785
+and generating candidate test ideas quickly helps you focus automation and manual review effort on
+
+1382
+02:00:54,785 --> 02:01:00,227
+the riskiest behaviors. The mental model I want you to hold is simple: treat the
+
+1383
+02:01:00,227 --> 02:01:05,737
+AI as a high-speed reviewer that reads only the contract you give it, and outputs
+
+1384
+02:01:05,737 --> 02:01:12,403
+structured ideas that a human will validate. You control quality by constraining input, asking for
+
+1385
+02:01:12,403 --> 02:01:20,974
+machine-readable output, and validating assumptions. Look at the included script tools/ai_test_designer.py to see this pattern
+
+1386
+02:01:20,974 --> 02:01:28,117
+in practice. The script reads the OpenAPI contract from openapi/course-api.yaml and defines a strict JSON
+
+1387
+02:01:28,117 --> 02:01:36,756
+schema for the expected response. The schema declares three top-level fields: assumptions, test_cases, and human_review_checks.
+
+1388
+02:01:36,756 --> 02:01:43,898
+Test cases are objects with required elements such as priority, operation, category, title, arrange, act,
+
+1389
+02:01:43,898 --> 02:01:50,973
+and assertions. The schema enforces categories from a small explicit set — positive, negative, boundary,
+
+1390
+02:01:50,973 --> 02:01:56,550
+auth, contract, state — and also constrains the number of test cases to between 15
+
+1391
+02:01:56,550 --> 02:02:01,720
+and 24. That strict schema is the core of the technique: it forces the model
+
+1392
+02:02:01,720 --> 02:02:07,162
+to return a machine-readable plan you can programmatically parse and iterate on.
+
+1393
+02:02:07,162 --> 02:02:13,284
+The script then calls the API with a payload that includes the model selection gpt-5-mini,
+
+1394
+02:02:13,284 --> 02:02:18,250
+store set to False, and an input instructing the model to act as a senior
+
+1395
+02:02:18,250 --> 02:02:22,059
+API test designer and analyze only the OpenAPI contract.
+
+1396
+02:02:22,059 --> 02:02:27,773
+The request asks for a compact risk-based plan and explicitly tells the model not to
+
+1397
+02:02:27,773 --> 02:02:34,780
+invent endpoints. The text.format field instructs the API to render output according to the json_schema
+
+1398
+02:02:34,780 --> 02:02:41,718
+named api_test_plan with strict true, which is how you maintain a bounded, deterministic output shape.
+
+1399
+02:02:41,718 --> 02:02:48,725
+The script extracts the response text, parses it as JSON, and writes it to generated/ai_test_plan.json.
+
+1400
+02:02:48,725 --> 02:02:54,371
+Finally, it prints a short summary that indicates how many test cases were written.
+
+1401
+02:02:54,371 --> 02:02:58,452
+A common mistake is trusting the AI output as authoritative.
+
+1402
+02:02:58,452 --> 02:03:04,370
+The script anticipates this by recording assumptions and returning human_review_checks.
+
+1403
+02:03:04,370 --> 02:03:10,492
+Always review assumptions — the model can only reason about what’s present in the contract
+
+1404
+02:03:10,492 --> 02:03:14,234
+and may fill gaps with plausible but incorrect details.
+
+1405
+02:03:14,234 --> 02:03:22,056
+Avoid this mistake by treating generated ideas as candidates: validate priorities, check that operations referenced
+
+1406
+02:03:22,056 --> 02:03:28,927
+actually exist, and implement small executable tests that confirm behavior before scaling automation.
+
+1407
+02:03:28,927 --> 02:03:35,253
+Also note when AI-assisted generation is not sufficient on its own: the script cannot observe
+
+1408
+02:03:35,253 --> 02:03:40,831
+runtime behavior, authenticate to systems, or validate side effects in production.
+
+1409
+02:03:40,831 --> 02:03:44,708
+It produces design artifacts, not test execution results.
+
+1410
+02:03:44,708 --> 02:03:51,171
+Use these plans to seed your test implementations, then write concrete tests using REST Assured
+
+1411
+02:03:51,171 --> 02:03:57,429
+and the framework modules you picked earlier, and run them against a controlled environment.
+
+1412
+02:03:57,429 --> 02:04:04,367
+This pattern — bounded input, strict schema, and human review — gives you repeatable, machine-readable
+
+1413
+02:04:04,367 --> 02:04:11,374
+test plans that integrate with automation pipelines. Next, we will implement some of those AI-generated
+
+1414
+02:04:11,374 --> 02:04:16,680
+test cases in REST Assured and wire them into the framework you learned in the
+
+1415
+02:04:16,680 --> 02:04:17,768
+previous lesson.
+
+1416
+02:04:17,768 --> 02:04:24,304
+This lesson matters because well-designed tests and useful failure reports are the difference between a
+
+1417
+02:04:24,304 --> 02:04:27,921
+fast, stable release and a cycle of guesswork and rework.
+
+1418
+02:04:27,921 --> 02:04:32,871
+When you use AI to help with test data, test design review, or failure triage,
+
+1419
+02:04:32,871 --> 02:04:37,693
+the right mental model is that AI is a deterministic helper when you give it
+
+1420
+02:04:37,693 --> 02:04:41,183
+deterministic inputs, but it is not the decision-maker.
+
+1421
+02:04:41,183 --> 02:04:46,768
+Start by thinking in constraints: the OpenAPI contract is the ground truth for valid and
+
+1422
+02:04:46,768 --> 02:04:52,352
+invalid inputs, the API endpoints are the locus of behavior, and your test harness needs
+
+1423
+02:04:52,352 --> 02:04:56,730
+to preserve reproducibility so failures can be investigated reliably.
+
+1424
+02:04:56,730 --> 02:05:01,172
+Before you reach for syntax or a generator, picture a simple pipeline.
+
+1425
+02:05:01,172 --> 02:05:04,282
+First, extract the contract facts you care about.
+
+1426
+02:05:04,282 --> 02:05:09,485
+For the course lab the openapi slash course dash api dot yaml is the authoritative
+
+1427
+02:05:09,485 --> 02:05:14,117
+file: it lists endpoints such as GET and POST on slash api slash books, a
+
+1428
+02:05:14,117 --> 02:05:20,463
+BookInput schema with required fields title author year and genre, and numeric constraints like year
+
+1429
+02:05:20,463 --> 02:05:24,651
+with a minimum of one four five zero and a maximum of two one zero
+
+1430
+02:05:24,651 --> 02:05:28,332
+zero. That contract tells you what edge conditions to try.
+
+1431
+02:05:28,332 --> 02:05:35,058
+Next, create a deterministic sampler: choose a pseudo-random generator where you explicitly provide a seed
+
+1432
+02:05:35,058 --> 02:05:38,167
+and log that seed with every generated test case.
+
+1433
+02:05:38,167 --> 02:05:42,736
+When you generate an edge case such as year equals one four five zero or
+
+1434
+02:05:42,736 --> 02:05:47,432
+year equals two one zero zero plus one, record the seed so the exact input
+
+1435
+02:05:47,432 --> 02:05:53,524
+can be recreated later. The practical intent here is reproducibility, not randomness for its own
+
+1436
+02:05:53,524 --> 02:05:58,410
+sake. When asking AI to propose test ideas, ground it in the contract and ask
+
+1437
+02:05:58,410 --> 02:06:01,837
+for explicit assumptions where the contract is silent.
+
+1438
+02:06:01,837 --> 02:06:08,055
+The course’s AI test-design exercise already does this pattern: the script loads the contract text
+
+1439
+02:06:08,055 --> 02:06:13,957
+and asks a model for a risk-based plan that includes positive negative boundary auth contract
+
+1440
+02:06:13,957 --> 02:06:20,429
+and state categories. Use those suggested ideas as a prioritized checklist, not as authoritative code.
+
+1441
+02:06:20,429 --> 02:06:26,712
+A common mistake is to accept AI-generated assertions as correct without human validation; avoid it
+
+1442
+02:06:26,712 --> 02:06:32,296
+by making the human reviewer responsible for the final assertions and release decisions.
+
+1443
+02:06:32,296 --> 02:06:38,578
+That single rule prevents subtle misinterpretation of intent from becoming accepted behavior in CI.
+
+1444
+02:06:38,578 --> 02:06:44,480
+For failure triage, keep the report compact and factual: include the request method and path,
+
+1445
+02:06:44,480 --> 02:06:50,318
+the request body and key headers, the response status and body, and the contract expectation
+
+1446
+02:06:50,318 --> 02:06:56,029
+— for example, whether the response violated the Book schema required fields or returned a
+
+1447
+02:06:56,029 --> 02:06:58,440
+two zero four instead of two zero one.
+
+1448
+02:06:58,440 --> 02:07:04,532
+Annotate any schema mismatch or unexpected header. A frequent mistake here is including too much
+
+1449
+02:07:04,532 --> 02:07:09,481
+raw log noise instead of a small contextual summary; fix this by having the AI
+
+1450
+02:07:09,481 --> 02:07:14,304
+produce a concise failure summary and the raw artifacts appended separately.
+
+1451
+02:07:14,304 --> 02:07:20,713
+Finally, know the limits. AI-assisted generation and triage speeds discovery, but it does not replace
+
+1452
+02:07:20,713 --> 02:07:24,394
+human judgment or comprehensive security and load testing.
+
+1453
+02:07:24,394 --> 02:07:30,866
+It’s a powerful aid for creating deterministic edge-case data, surfacing risk gaps, and making failure
+
+1454
+02:07:30,866 --> 02:07:36,514
+reports actionable, but it must be paired with human review, explicit seed logging, and a
+
+1455
+02:07:36,514 --> 02:07:41,971
+policy to compile and execute generated tests. In the next lesson we’ll make that safe
+
+1456
+02:07:41,971 --> 02:07:48,126
+and repeatable by building a workflow to remove secrets, ground prompts in verified code, compile
+
+1457
+02:07:48,126 --> 02:07:51,680
+generated outputs, and record model and prompt metadata.
+
+1458
+02:07:51,680 --> 02:07:58,864
+This lesson matters because without a safety-first workflow you can accidentally expose secrets, accept incorrect
+
+1459
+02:07:58,864 --> 02:08:02,932
+test code, or lose the audit trail necessary for accountability.
+
+1460
+02:08:02,932 --> 02:08:07,064
+The mental model I want you to hold is that the AI is a stateless
+
+1461
+02:08:07,064 --> 02:08:12,468
+assistant: it produces outputs from context you supply, so your job is to control the
+
+1462
+02:08:12,468 --> 02:08:16,092
+context, validate the output, and record the audit trail.
+
+1463
+02:08:16,092 --> 02:08:21,686
+Look at the provided script tools slash ai underscore test underscore designer dot py to
+
+1464
+02:08:21,686 --> 02:08:27,471
+see a concrete starting point. The script reads the contract file from openapi slash course
+
+1465
+02:08:27,471 --> 02:08:30,586
+dash api dot yaml into a variable named contract.
+
+1466
+02:08:30,586 --> 02:08:36,053
+It then defines a JSON schema for the expected response format — assumptions, an array
+
+1467
+02:08:36,053 --> 02:08:42,664
+of test_cases with required fields such as priority operation category title arrange act and assertions,
+
+1468
+02:08:42,664 --> 02:08:49,149
+plus human_review_checks. The script calls request underscore json with a payload that names the model
+
+1469
+02:08:49,149 --> 02:08:53,917
+gpt dash five dash mini and includes the contract text in the input prompt.
+
+1470
+02:08:53,917 --> 02:09:00,910
+The design here shows three important ideas: ground prompts in authoritative artifacts, validate the structure
+
+1471
+02:09:00,910 --> 02:09:05,105
+of the model’s output, and persist the output to a generated file.
+
+1472
+02:09:05,105 --> 02:09:11,145
+From that script come four safety rules. First, remove secrets and personal data before sending
+
+1473
+02:09:11,145 --> 02:09:16,230
+any context to a model. The script reads a local contract file; ensure that file
+
+1474
+02:09:16,230 --> 02:09:21,253
+never contains API keys, tokens, or PII. A common mistake is assuming a file is
+
+1475
+02:09:21,253 --> 02:09:27,419
+safe; scan and redact or replace any credential-like strings before including them in the prompt.
+
+1476
+02:09:27,419 --> 02:09:33,077
+Second, ground prompts in verified source — the script does this by embedding the OpenAPI
+
+1477
+02:09:33,077 --> 02:09:37,527
+contract and explicitly instructing the model not to invent endpoints.
+
+1478
+02:09:37,527 --> 02:09:41,087
+This avoids hallucination about API surface or behavior.
+
+1479
+02:09:41,087 --> 02:09:46,745
+Third, always compile and run generated code. The course project is compiled with Java 17
+
+1480
+02:09:46,745 --> 02:09:50,559
+and the verified Maven test suite contains 28 passing tests.
+
+1481
+02:09:50,559 --> 02:09:55,963
+If your pipeline generates Java tests or REST Assured code, compile with the same JDK
+
+1482
+02:09:55,963 --> 02:09:59,141
+and run the suite locally before merging anything.
+
+1483
+02:09:59,141 --> 02:10:05,498
+The script demonstrates validation of the model’s JSON output using a schema; extend that validation
+
+1484
+02:10:05,498 --> 02:10:11,856
+to compile-time checks for generated code. The critical mistake to avoid here is accepting generated
+
+1485
+02:10:11,856 --> 02:10:18,276
+code without executing it: syntactic correctness does not guarantee logical correctness or stability.
+
+1486
+02:10:18,276 --> 02:10:23,362
+Fourth, record the model, the prompt, assumptions, and the human review outcome.
+
+1487
+02:10:23,362 --> 02:10:29,147
+The example script writes the AI plan to generated slash ai underscore test underscore plan
+
+1488
+02:10:29,147 --> 02:10:33,089
+dot json but does not record every metadata field you’ll want.
+
+1489
+02:10:33,089 --> 02:10:38,301
+Add logging that captures the model name, the exact prompt text or a safe redacted
+
+1490
+02:10:38,301 --> 02:10:43,260
+version, whether store was set to False, the timestamp, and the review result.
+
+1491
+02:10:43,260 --> 02:10:48,536
+This audit trail keeps teams accountable and helps you debug when AI output drifts.
+
+1492
+02:10:48,536 --> 02:10:54,194
+Remember also that these techniques reduce manual work but are not a substitute for human
+
+1493
+02:10:54,194 --> 02:10:59,725
+responsibility around assertions, release decisions, or comprehensive security testing.
+
+1494
+02:10:59,725 --> 02:11:05,447
+In short, keep secrets out of prompts, ground every request in verified code or contracts,
+
+1495
+02:11:05,447 --> 02:11:10,151
+compile and run generated outputs on a consistent JDK — here Java 17 — and
+
+1496
+02:11:10,151 --> 02:11:13,457
+keep a clear record of the model and review process.
+
+1497
+02:11:13,457 --> 02:11:19,178
+Next, we’ll apply this workflow to actually generate test scaffolding and run it with REST
+
+1498
+02:11:19,178 --> 02:11:21,848
+Assured in a controlled, reproducible way.
+
+1499
+02:11:21,848 --> 02:11:27,839
+You should care about this capstone because the difference between a hobby test suite and
+
+1500
+02:11:27,839 --> 02:11:34,435
+production-ready API testing is repeatability: run the checks, inspect the reports, and be able to
+
+1501
+02:11:34,435 --> 02:11:40,022
+explain why each test exists. In this final lab we will run all twenty-eight checks
+
+1502
+02:11:40,022 --> 02:11:45,743
+included in the verified project, extend the Books API with one new endpoint and both
+
+1503
+02:11:45,743 --> 02:11:52,945
+positive and negative coverage, refactor repeated setup into a focused client or request specification, and
+
+1504
+02:11:52,945 --> 02:11:57,993
+prepare a compact framework checklist you can use in interviews or reviews.
+
+1505
+02:11:57,993 --> 02:12:03,647
+Start with the mental model: think of a test suite as an executable specification of
+
+1506
+02:12:03,647 --> 02:12:10,513
+behavior. Each automated check documents an expected outcome, and together they form a living contract
+
+1507
+02:12:10,513 --> 02:12:14,215
+against the local Books API that runs inside the suite.
+
+1508
+02:12:14,215 --> 02:12:19,061
+Before you type a line of code, imagine two flows — the happy path where
+
+1509
+02:12:19,061 --> 02:12:25,725
+clients get the expected response, and the failure paths where validation, missing data, or invalid
+
+1510
+02:12:25,725 --> 02:12:31,715
+inputs cause controlled errors. That mental map drives what tests you write and where you
+
+1511
+02:12:31,715 --> 02:12:38,244
+refactor shared setup. Concretely, run the verified suite with the single Maven command mvn clean
+
+1512
+02:12:38,244 --> 02:12:43,562
+test. The project uses REST Assured 6.0.0 and Java 17, so ensure you build with
+
+1513
+02:12:43,562 --> 02:12:49,283
+Java 17 or newer; alternatively, teams stuck on Java 8 should use the maintained REST
+
+1514
+02:12:49,283 --> 02:12:55,206
+Assured 5.5.7 line for compatibility. When you execute mvn clean test, the tests start a
+
+1515
+02:12:55,206 --> 02:13:00,523
+deterministic local Books API with the JDK HTTP server on a random port; you do
+
+1516
+02:13:00,523 --> 02:13:06,514
+not need a public demo service, a Docker daemon, or network access after dependencies are
+
+1517
+02:13:06,514 --> 02:13:12,639
+fetched. After the run, inspect the test reports the Maven surefire plugin produces and any
+
+1518
+02:13:12,639 --> 02:13:17,755
+custom reports in the target folder to confirm all twenty-eight checks pass.
+
+1519
+02:13:17,755 --> 02:13:23,139
+When you add one endpoint to the Books API, follow the same mental model: define
+
+1520
+02:13:23,139 --> 02:13:27,043
+expected success behavior and the relevant negative cases.
+
+1521
+02:13:27,043 --> 02:13:33,370
+Implement the endpoint in the local server, then write positive tests that assert status codes
+
+1522
+02:13:33,370 --> 02:13:40,371
+and body contents, and negative tests that exercise missing fields, invalid IDs, or unsupported methods.
+
+1523
+02:13:40,371 --> 02:13:45,755
+A common mistake is to hardcode base URLs or fixed ports: because the suite uses
+
+1524
+02:13:45,755 --> 02:13:50,534
+a random port, hardcoding will break parallel runs or the test harness.
+
+1525
+02:13:50,534 --> 02:13:56,659
+Avoid that by reading the runtime-assigned port from the server setup and injecting it into
+
+1526
+02:13:56,659 --> 02:14:03,525
+your client or REST Assured specification. Refactoring repeated setup into a focused client or request
+
+1527
+02:14:03,525 --> 02:14:09,987
+specification keeps tests concise and intentional. The idea is not to abstract everything away —
+
+1528
+02:14:09,987 --> 02:14:16,583
+small, well-named helpers that configure base URI, common headers, or authentication remove noise.
+
+1529
+02:14:16,583 --> 02:14:22,506
+But this refactor is not sufficient on its own: it improves maintainability but does not
+
+1530
+02:14:22,506 --> 02:14:29,843
+replace thoughtful test design, contract checks, or non-functional testing like load or security assessments.
+
+1531
+02:14:29,843 --> 02:14:35,362
+REST Assured is a functional API testing tool and does not perform load testing or
+
+1532
+02:14:35,362 --> 02:14:41,151
+a full security audit by itself. Finally, assemble a one-page checklist you can use in
+
+1533
+02:14:41,151 --> 02:14:47,680
+interviews and code reviews: run and pass all tests locally, inspect reports, demonstrate the new
+
+1534
+02:14:47,680 --> 02:14:54,613
+endpoint with positive and negative cases, show the refactored client or specification, and explain any
+
+1535
+02:14:54,613 --> 02:15:01,411
+trade-offs or undone work. This checklist is your concise narrative for teammates or interviewers: it
+
+1536
+02:15:01,411 --> 02:15:05,180
+proves you can extend a codebase safely and sustainably.
+
+1537
+02:15:05,180 --> 02:15:10,834
+When you finish, commit the changes and run the full suite again to prove regression
+
+1538
+02:15:10,834 --> 02:15:15,815
+safety, and then we’ll move on to automating this flow in CI and using the
+
+1539
+02:15:15,815 --> 02:15:21,200
+course’s AI-assisted test design tools to generate new test ideas automatically.

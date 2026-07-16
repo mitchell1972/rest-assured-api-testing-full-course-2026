@@ -1,0 +1,181 @@
+openapi: 3.1.0
+info:
+  title: REST Assured Full Course API
+  version: 1.0.0
+  description: Deterministic local API used by the course lab and AI test-design exercise.
+servers:
+  - url: http://127.0.0.1:{port}
+    variables:
+      port:
+        default: "8080"
+paths:
+  /api/books:
+    get:
+      operationId: listBooks
+      responses:
+        "200":
+          description: Books returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+    post:
+      operationId: createBook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookInput"
+      responses:
+        "201":
+          description: Book created
+          headers:
+            Location:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+  /api/books/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      operationId: getBook
+      responses:
+        "200":
+          description: Book returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      operationId: replaceBook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookInput"
+      responses:
+        "200":
+          description: Book replaced
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateBook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                title:
+                  type: string
+                available:
+                  type: boolean
+      responses:
+        "200":
+          description: Book updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: deleteBook
+      responses:
+        "204":
+          description: Book deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/auth/bearer:
+    get:
+      operationId: bearerProtectedResource
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Authorised
+        "401":
+          description: Missing or invalid token
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Book:
+      allOf:
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: integer
+              minimum: 1
+        - $ref: "#/components/schemas/BookInput"
+    BookInput:
+      type: object
+      additionalProperties: false
+      required: [title, author, year, genre]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        author:
+          type: string
+          minLength: 1
+        year:
+          type: integer
+          minimum: 1450
+          maximum: 2100
+        genre:
+          type: string
+          minLength: 1
+        available:
+          type: boolean
+          default: true
+    Error:
+      type: object
+      required: [code, message, status]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        status:
+          type: integer
+  responses:
+    ValidationError:
+      description: The request failed validation
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: The requested book does not exist
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
